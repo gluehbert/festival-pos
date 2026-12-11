@@ -3,6 +3,7 @@ import { navigateTo } from '#imports'
 import EventTrialPanel from '~/components/admin/EventTrialPanel.vue'
 import EventEndPanel from '~/components/admin/EventEndPanel.vue'
 import EventDeletePanel from '~/components/admin/EventDeletePanel.vue'
+import LiveNow from '~/components/admin/event/LiveNow.vue'
 import SetupChecklist from '~/components/admin/event/SetupChecklist.vue'
 import { useAdminToast } from '~/composables/useAdminPage'
 import { useAdminStore } from '~/stores/admin'
@@ -24,7 +25,15 @@ async function onDeleted() {
 
 <template>
   <div class="space-y-4">
-    <SetupChecklist :event="event" />
+    <LiveNow v-if="event.isActive" :event-id="event.id" />
+    <!-- Draft: once live, setup is folded away (still one tap). -->
+    <details v-if="event.isActive" class="rounded border border-slate-200 bg-surface">
+      <summary class="flex min-h-[44px] cursor-pointer items-center px-4 text-sm font-semibold text-slate-700">
+        {{ $t('admin.liveNow.setupDone') }}
+      </summary>
+      <SetupChecklist :event="event" />
+    </details>
+    <SetupChecklist v-else :event="event" />
     <section class="rounded border border-slate-200 bg-surface">
       <h2 class="px-4 pt-4 text-sm font-semibold text-slate-700">
         {{ $t('admin.trial.title') }}

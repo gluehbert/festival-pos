@@ -517,7 +517,8 @@
       },
       "none": "No tables.",
       "noneMine": "You have no tables yet. The shift lead will hand them to you. Until then, \"All\" shows every table.",
-      "walkins": "No table"
+      "walkins": "No table",
+      "otherTable": "Other table"
     },
     "needsSomeone": {
       "heading": "Needs someone",
@@ -619,6 +620,10 @@
       "confirmBody": "Guests at the tables just scan the QR code again. Phones that have left the festival can no longer order.",
       "done": "No guest phone was signed in. | 1 guest phone signed out. | {n} guest phones signed out.",
       "failed": "That did not work. Please try again."
+    },
+    "joinWaiting": {
+      "title": "One helper is waiting to join | {n} helpers are waiting to join",
+      "letInAs": "Let in as:"
     }
   },
   "admin": {
@@ -1333,6 +1338,14 @@
       "joinTitle": "New here? Scan the code",
       "joinText": "Scan with the phone camera, enter your name and wait until you are let in.",
       "joinMissing": "No join link yet. Create one in the “Helpers” tab and download the cheat sheet again."
+    },
+    "liveNow": {
+      "title": "Right now",
+      "taken": "Cashed",
+      "openTables": "Open tables",
+      "undelivered": "Ready, not brought",
+      "waiting": "Helpers waiting",
+      "setupDone": "Setup"
     }
   },
   "errors": {},

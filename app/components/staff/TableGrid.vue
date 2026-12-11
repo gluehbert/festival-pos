@@ -56,7 +56,7 @@ const LEGEND = computed(() => (['free', 'busy', 'pay', 'ready', 'late'] as const
     <p v-if="tiles.length === 0" class="mt-4 text-sm text-slate-500">
       {{ $t(owner === 'mine' ? 'staff.grid.noneMine' : 'staff.grid.none') }}
     </p>
-    <ul v-else class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+    <ul v-if="tiles.length > 0 || owner === 'mine'" class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
       <li v-for="tile in tiles" :key="tile.tableNo">
         <TableTile
           :tile="tile"
@@ -64,6 +64,13 @@ const LEGEND = computed(() => (['free', 'busy', 'pay', 'ready', 'late'] as const
           :now-ms="nowMs"
           :show-owner="owner !== 'mine'"
         />
+      </li>
+      <!-- Draft: under "Mine" a new guest at someone else's table is one tile away. -->
+      <li v-if="owner === 'mine'">
+        <NuxtLink to="/staff/order" class="flex size-full min-h-[96px] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 text-sm font-semibold text-slate-700" data-test="grid-other-table">
+          <UIcon name="i-lucide-plus" class="size-6 shrink-0" aria-hidden="true" />
+          {{ $t('staff.grid.otherTable') }}
+        </NuxtLink>
       </li>
     </ul>
 

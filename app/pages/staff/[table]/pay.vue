@@ -5,6 +5,7 @@ import { navigateTo } from '#imports'
 import { useAuthStore } from '~/stores/auth'
 import { useTicketsStore } from '~/stores/tickets'
 import { usePaymentsStore } from '~/stores/payments'
+import { useStaffOrderStore } from '~/stores/staffOrder'
 import { useFormat } from '~/composables/useFormat'
 import PayGroupRow from '~/components/staff/PayGroupRow.vue'
 import PaymentSummary from '~/components/staff/PaymentSummary.vue'
@@ -135,7 +136,11 @@ async function submit({ givenCents, tipCents }: { givenCents: number | null; tip
   if (res) {
     const changeCents = changeFor(givenCents, res.totalCents + res.tipCents)
     if (res.ticketStatusAfter === 'paid') {
-      done.value = { amountCents: res.totalCents, tipCents: res.tipCents, changeCents }
+      // Draft: paid in full -> back home; the overview says what was cashed and
+      // keeps "Print receipt" (LastReceipt) one tap away.
+      const where = ticket.value.tableNo ? t('staff.detail.table', { n: ticket.value.tableNo }) : t('staff.detail.walkin')
+      useStaffOrderStore().sentNotice = `${where}: ${paidMessage(res.totalCents, res.tipCents, changeCents)}`
+      await navigateTo('/staff')
       return
     }
     successMessage.value = paidMessage(res.totalCents, res.tipCents, changeCents)

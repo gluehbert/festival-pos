@@ -18,6 +18,7 @@ import ServiceActions from '~/components/staff/ServiceActions.vue'
 import { useBranding } from '~/composables/useBranding'
 import NeedsSomeone from '~/components/staff/NeedsSomeone.vue'
 import WaiterCalls from '~/components/staff/WaiterCalls.vue'
+import JoinWaiting from '~/components/staff/JoinWaiting.vue'
 import WelcomeCard from '~/components/staff/WelcomeCard.vue'
 import { useWelcome } from '~/composables/useWelcome'
 import { matchesOwner, needsSomeone, ticketAssignee, type OwnerFilter } from '~/utils/table-grid'
@@ -127,6 +128,8 @@ const unattended = computed(() => (expert.value && owner.value === 'mine' ? need
     </NuxtLink>
 
     <StaleBanner :failed="tickets.syncFailed" :since="tickets.lastSyncAt" :error="tickets.syncError" @retry="polling.refresh()" />
+
+    <JoinWaiting v-if="expert" />
 
     <WaiterCalls v-if="branding.waiterCallsEnabled" />
 

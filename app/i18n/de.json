@@ -517,7 +517,8 @@
       },
       "none": "Keine Tische.",
       "noneMine": "Du hast noch keine Tische. Die Schichtleitung teilt sie dir zu. Bis dahin findest du unter „Alle“ jeden Tisch.",
-      "walkins": "Ohne Tisch"
+      "walkins": "Ohne Tisch",
+      "otherTable": "Anderer Tisch"
     },
     "needsSomeone": {
       "heading": "Braucht jemanden",
@@ -619,6 +620,10 @@
       "confirmBody": "Gäste am Tisch scannen einfach den QR-Code neu. Handys, die nicht mehr auf dem Fest sind, können nicht mehr bestellen.",
       "done": "Es war kein Gast-Handy angemeldet. | 1 Gast-Handy abgemeldet. | {n} Gast-Handys abgemeldet.",
       "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "joinWaiting": {
+      "title": "Ein Helfer wartet auf Freigabe | {n} Helfer warten auf Freigabe",
+      "letInAs": "Reinlassen als:"
     }
   },
   "admin": {
@@ -1333,6 +1338,14 @@
       "joinTitle": "Neu dabei? Code scannen",
       "joinText": "Mit der Handykamera scannen, Namen eingeben und warten, bis du hereingelassen wirst.",
       "joinMissing": "Noch kein Beitritts-Link. Im Reiter „Helfer“ einen Link erstellen und den Spickzettel neu herunterladen."
+    },
+    "liveNow": {
+      "title": "Gerade jetzt",
+      "taken": "Kassiert",
+      "openTables": "Offene Tische",
+      "undelivered": "Fertig, nicht gebracht",
+      "waiting": "Helfer warten",
+      "setupDone": "Einrichtung"
     }
   },
   "errors": {},
