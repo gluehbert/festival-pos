@@ -29,9 +29,9 @@ const total = computed(() => formatCents(props.order.tableBalanceCents, locale.v
     >
       {{ $t('guest.confirmation.title') }}
     </h2>
-    <p class="mt-1 text-sm">
+    <p class="mt-1 text-xs text-emerald-800">
       {{ $t('guest.confirmation.orderId') }}:
-      <span class="font-mono text-base font-bold tracking-wider" data-test="order-number" :title="order.orderId">#{{ shortOrderNo(order.orderId) }}</span>
+      <span class="font-mono text-xs tracking-wider" data-test="order-number" :title="order.orderId">#{{ shortOrderNo(order.orderId) }}</span>
     </p>
     <p v-if="foodWaits" class="mt-2 flex items-start gap-2 rounded bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-900" data-test="food-waits">
       <UIcon name="i-lucide-banknote" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
