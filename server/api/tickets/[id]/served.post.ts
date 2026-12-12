@@ -5,10 +5,11 @@ import { getDb } from '../../../db/client'
 import { events, orderItems, orders } from '../../../db/schema'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
-import { requireRole, SERVICE_ROLES } from '../../../lib/rbac'
+import { requireRole, SERVICE_ROLES, SERVING_ROLES } from '../../../lib/rbac'
 import { parseTicketKey } from '../../../lib/tickets'
 import { StationEnum } from '../../../lib/contracts/production'
 import { recordTableCheck } from '../../../lib/table-checks'
+import { claimIfFree } from '../../../lib/table-assignments'
 
 const BodySchema = z.object({ station: StationEnum.optional() })
 
@@ -50,7 +51,11 @@ export default defineEventHandler(async (event) => {
         input.station ? eq(orderItems.station, input.station) : undefined,
       ))
       .returning({ id: orderItems.id })
-    if (parsed.kind === 'table' && served.length > 0) await recordTableCheck(db, ev.id, parsed.tableNo!, staff.staffId)
+    if (parsed.kind === 'table' && served.length > 0) {
+      await recordTableCheck(db, ev.id, parsed.tableNo!, staff.staffId)
+      // Whoever brings to a table nobody holds (a QR order) now holds it.
+      if (SERVING_ROLES.includes(staff.role)) await claimIfFree(db, ev.id, parsed.tableNo!, staff.staffId)
+    }
 
     return { ticketKey: id, servedItemIds: served.map((s) => s.id) }
   }
