@@ -10,7 +10,9 @@ test.describe('@smoke Admin manages staff accounts', () => {
     await page.getByLabel(/username/i).fill('admin')
     await page.getByRole('textbox', { name: /pin or password/i }).fill('admin123')
     await page.getByRole('button', { name: /sign in/i }).click()
-    await expect(page).toHaveURL(/\/admin\/events$/)
+    // With a live event the admin lands in it, else in the list of events.
+    await expect(page).toHaveURL(/\/admin\/events(\/[0-9a-f-]{36})?$/)
+    await page.goto('/admin/events')
 
     await page.getByRole('link', { name: /staff/i }).click()
     const form = page.locator('form')

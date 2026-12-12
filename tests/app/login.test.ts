@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadLoginPrefs, loginErrorKey, saveLoginPrefs } from '~/utils/login'
+import { adminStartPage, loadLoginPrefs, loginErrorKey, saveLoginPrefs } from '~/utils/login'
 
 describe('loginErrorKey', () => {
   it('tells wrong credentials, lockout and a lost connection apart', () => {
@@ -31,5 +31,13 @@ describe('login prefs', () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     expect(() => saveLoginPrefs({ kind: 'pin', username: 'a' })).not.toThrow()
     spy.mockRestore()
+  })
+})
+
+describe('adminStartPage', () => {
+  it('lands in the live event, else in the list of events', () => {
+    expect(adminStartPage([{ id: 'a', isActive: false }, { id: 'b', isActive: true }])).toBe('/admin/events/b')
+    expect(adminStartPage([{ id: 'a', isActive: false }])).toBe('/admin/events')
+    expect(adminStartPage([])).toBe('/admin/events')
   })
 })
