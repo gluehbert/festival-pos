@@ -1,0 +1,51 @@
+{
+  "_comment": "Paths where a mistake costs money, data or access. A PR touching them gets the label and a comment listing exactly these files. Used by .github/scripts/risk-review.cjs; patterns: * = within a folder, ** = any depth.",
+  "areas": [
+    {
+      "label": "Risiko: Rechte",
+      "color": "b60205",
+      "why": "Anmeldung, Rollen, CSRF, Gast-Sitzung: ein Fehler lässt Falsche hinein oder sperrt Richtige aus.",
+      "paths": [
+        "server/middleware/**",
+        "server/api-access.ts",
+        "server/lib/auth.ts", "server/lib/rbac.ts", "server/lib/csrf.ts", "server/lib/csp.ts",
+        "server/lib/passkeys.ts", "server/lib/guest-session.ts", "server/lib/login-throttle.ts",
+        "server/lib/staff-join.ts", "server/lib/table-key.ts", "server/lib/table-target.ts",
+        "server/lib/preview-login.ts", "server/lib/staff-admin.ts",
+        "server/plugins/security-headers.ts",
+        "server/api/auth/**", "server/api/join/**", "server/api/preview/**",
+        "server/api/session.post.ts", "server/api/admin/staff/**"
+      ]
+    },
+    {
+      "label": "Risiko: Geld",
+      "color": "d93f0b",
+      "why": "Preise, Zahlungen, Kasse, Storno, Abrechnung: falsche Beträge fallen oft erst beim Kassensturz auf.",
+      "paths": [
+        "server/lib/money.ts", "server/lib/line-total.ts", "server/lib/pricing.ts", "server/lib/price-rules.ts",
+        "server/lib/payment-*.ts", "server/lib/cash-sessions.ts", "server/lib/food-prepay.ts",
+        "server/lib/order-create.ts", "server/lib/receipt.ts", "server/lib/reports*.ts",
+        "server/lib/event-end.ts",
+        "server/api/payments/**", "server/api/cash/**", "server/api/deposit-returns/**",
+        "server/api/order-items/**", "server/api/admin/order-items/**", "server/api/orders/**"
+      ]
+    },
+    {
+      "label": "Risiko: Datenbank",
+      "color": "5319e7",
+      "why": "Schema und Migrationen laufen beim Deploy auf die echten Daten und lassen sich nicht einfach zurücknehmen.",
+      "paths": ["server/db/**", "scripts/migrate.ts", "drizzle.config.ts"]
+    },
+    {
+      "label": "Risiko: Guardrails",
+      "color": "0e8a16",
+      "why": "Ändert die Prüfungen selbst, Build oder Deploy: hier kann eine Schutzregel unbemerkt schwächer werden.",
+      "paths": [
+        ".github/**", "AGENTS.md", "CLAUDE.md", ".husky/**",
+        "scripts/check-*.mjs", "tests/access/**", "tests/unit/api-access.test.ts", "tests/setup/**",
+        "vitest.config.ts", "vitest.pg.config.ts", "playwright.config.ts", "eslint.config.mjs",
+        "nuxt.config.ts", "vercel.json", "package.json"
+      ]
+    }
+  ]
+}

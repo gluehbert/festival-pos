@@ -1,0 +1,31 @@
+name: Risk review
+
+# Labels the PR by risk area and comments which files need a human read.
+# pull_request_target runs the workflow and its rules from the base branch
+# with a token that may comment, also on Dependabot PRs. It never checks out
+# or runs code from the PR: it only reads the PR's file list via the API.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: risk-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risk-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const run = require('./.github/scripts/risk-review.cjs')
+            await run({ github, context })
