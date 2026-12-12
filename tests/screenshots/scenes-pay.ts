@@ -42,7 +42,7 @@ async function paidWithTip(ctx: Ctx, table: number, items: RegExp[], given: stri
   await page.locator('[data-test="pay-given"]').fill(given)
   await page.locator('[data-test="tip-change"]').click()
   await collectPayment(page)
-  await page.locator('[data-test="pay-done-tip"]').waitFor()
+  await page.locator('[data-test="pay-done"]').waitFor()
   return page
 }
 

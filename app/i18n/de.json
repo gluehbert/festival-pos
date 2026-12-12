@@ -296,8 +296,6 @@
       "confirm": "{amount} kassieren? Zum Buchen tippen",
       "cancel": "Abbrechen",
       "successChange": "{amount} kassiert · Rückgeld {change}",
-      "doneTitle": "Alles bezahlt",
-      "toOverview": "Zur Übersicht",
       "submitFree": "Ohne Zahlung abschließen (0 €)",
       "tip": {
         "label": "Trinkgeld",

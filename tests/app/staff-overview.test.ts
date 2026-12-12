@@ -4,6 +4,7 @@ import { useAuthStore, type StaffRole } from '~/stores/auth'
 import OverviewPage from '~/pages/staff/index.vue'
 import { useWelcome } from '~/composables/useWelcome'
 import { useStaffOrderStore } from '~/stores/staffOrder'
+import { usePaymentsStore } from '~/stores/payments'
 import { useCookie } from './setup/imports'
 
 const ANNA = { staffId: '00000000-0000-4000-8000-00000000000a', username: 'anna' }
@@ -100,5 +101,13 @@ describe('short guide', () => {
     expect(w.get('[data-test="order-sent-notice"]').text()).toContain('Table 2')
     w.unmount()
     expect(useStaffOrderStore().sentNotice).toBeNull()
+  })
+
+  it('shows what a table paid in full brought in, then forgets it when the waiter moves on', async () => {
+    usePaymentsStore().paidNotice = 'Table 3: €8.00 cashed · change €12.00'
+    const w = await open('waiter')
+    expect(w.get('[data-test="pay-done"]').text()).toContain('change €12.00')
+    w.unmount()
+    expect(usePaymentsStore().paidNotice).toBeNull()
   })
 })

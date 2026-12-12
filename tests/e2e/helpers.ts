@@ -53,13 +53,12 @@ export async function collectPayment(page: Page): Promise<void> {
   await button.click()
 }
 
-// A fully paid ticket shows what was taken, then goes back to the overview.
+// A fully paid ticket goes back to the overview, which says what was taken.
 export async function finishPayment(page: Page, amount?: string): Promise<void> {
+  await expect(page).toHaveURL(/\/staff$/)
   const done = page.locator('[data-test="pay-done"]')
   await expect(done).toBeVisible()
   if (amount) await expect(done).toContainText(amount)
-  await page.locator('[data-test="pay-done-overview"]').click()
-  await expect(page).toHaveURL(/\/staff$/)
 }
 
 // The menu shows one category tab at a time: opens the tab that lists the

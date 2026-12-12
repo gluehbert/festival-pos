@@ -23,6 +23,9 @@ export const usePaymentsStore = defineStore('payments', () => {
   // The last payment got no answer (network, timeout, 5xx): it may or may
   // not be booked. Sending the same selection again is safe, see below.
   const unconfirmed = ref(false)
+  // "Table 4: €8.00 cashed · change €12.00" on the overview after a table
+  // was paid in full; gone once the waiter moves on.
+  const paidNotice = ref<string | null>(null)
   const { sending, begin, end, cancel: cancelSending } = useSendState()
 
   // One key per payment, kept while that same selection is retried: if the
@@ -144,5 +147,5 @@ export const usePaymentsStore = defineStore('payments', () => {
     forgetPending()
   }
 
-  return { lastReceipt, lockConflict, submitting, sending, cancelSending, error, errorCode, unconfirmed, createPayment, forgetPending, releaseLock, voidItem, refundItem, reset }
+  return { lastReceipt, paidNotice, lockConflict, submitting, sending, cancelSending, error, errorCode, unconfirmed, createPayment, forgetPending, releaseLock, voidItem, refundItem, reset }
 })
