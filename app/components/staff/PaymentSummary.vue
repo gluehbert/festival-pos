@@ -26,6 +26,8 @@ const totalEur = computed(() => euro(props.totalCents))
 
 // Change calculator only, nothing is stored. Accepts "20" or "20,50".
 const given = ref('')
+// The next three notes that cover the amount (8,00 € -> 10, 20, 50 €).
+const quickNotes = computed(() => [5, 10, 20, 50, 100].filter((n) => n * 100 >= payCents.value).slice(0, 3))
 const givenCents = computed(() => {
   const n = Number.parseFloat(given.value.replace(',', '.'))
   return Number.isFinite(n) ? Math.round(n * 100) : null
@@ -121,6 +123,20 @@ onBeforeUnmount(clearTimers)
       <p v-if="changeCents !== null" class="ml-auto text-lg font-bold text-emerald-700" data-test="pay-change">
         {{ $t('staff.pay.change', { amount: euro(changeCents) }) }}
       </p>
+    </div>
+    <!-- The note the guest hands over is one tap; typing stays for odd amounts. -->
+    <div v-if="selectedCents > 0 && quickNotes.length > 0" class="mt-2 flex gap-2" data-test="given-quick-row">
+      <button
+        v-for="n in quickNotes"
+        :key="n"
+        type="button"
+        class="min-h-[44px] flex-1 rounded-lg border-2 px-2 text-base font-semibold"
+        :class="givenCents === n * 100 ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-surface text-slate-900'"
+        data-test="given-quick"
+        @click="given = String(n)"
+      >
+        {{ n }} €
+      </button>
     </div>
     <div v-if="selectedCents > 0" class="mt-3 space-y-2">
       <div class="flex flex-wrap items-center gap-2">

@@ -4,6 +4,7 @@ import { navigateTo } from '#imports'
 import { useAuthStore } from '~/stores/auth'
 import { useTicketsStore } from '~/stores/tickets'
 import { useStaffOrderStore } from '~/stores/staffOrder'
+import { usePaymentsStore } from '~/stores/payments'
 import { usePolling } from '~/composables/usePolling'
 import TicketCard from '~/components/staff/TicketCard.vue'
 import LastReceipt from '~/components/staff/LastReceipt.vue'
@@ -26,8 +27,11 @@ const auth = useAuthStore()
 const tickets = useTicketsStore()
 // "Table 12: order sent" after a table order; gone once the waiter moves on.
 const pad = useStaffOrderStore()
+// "Table 4: €8.00 cashed · change €12.00" after a table was paid in full.
+const payments = usePaymentsStore()
 onBeforeUnmount(() => {
   pad.sentNotice = null
+  payments.paidNotice = null
 })
 // Open tables are the normal case; paid ones are one tap away for reprints.
 const filter = ref<'open' | 'paid'>('open')
@@ -112,6 +116,10 @@ const unattended = computed(() => (expert.value && owner.value === 'mine' ? need
 
     <p v-if="pad.sentNotice" class="mt-4 flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status" data-test="order-sent-notice">
       <UIcon name="i-lucide-circle-check" class="size-4 shrink-0" aria-hidden="true" /> {{ pad.sentNotice }}
+    </p>
+
+    <p v-if="payments.paidNotice" class="mt-4 flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 font-semibold text-emerald-800" role="status" data-test="pay-done">
+      <UIcon name="i-lucide-circle-check" class="size-5 shrink-0" aria-hidden="true" /> {{ payments.paidNotice }}
     </p>
 
     <ServiceActions :mode="deviceMode" :deposit="branding.depositEnabled" :staff-meals="branding.staffMealsEnabled" />

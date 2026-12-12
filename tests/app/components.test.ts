@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import VoidDialog from '~/components/staff/VoidDialog.vue'
 import PaymentSummary from '~/components/staff/PaymentSummary.vue'
-import PaymentDone from '~/components/staff/PaymentDone.vue'
 import { lockMessageKey, lockSecondsLeft } from '~/composables/usePaySelection'
 import StaffForm from '~/components/admin/StaffForm.vue'
 import CartSummary from '~/components/guest/CartSummary.vue'
@@ -121,14 +120,18 @@ describe('PaymentSummary', () => {
   })
 })
 
-describe('PaymentDone', () => {
-  it('shows amount, change and the way back', () => {
-    const w = mount(PaymentDone, { props: { amountCents: 4050, changeCents: 950 }, global: { stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } } })
-    expect(w.find('[data-test="pay-done-amount"]').text()).toContain('40.50')
-    expect(w.find('[data-test="pay-done-change"]').text()).toContain('9.50')
-    expect(w.find('[data-test="pay-done-overview"]').attributes('href')).toBe('/staff')
-    const noChange = mount(PaymentDone, { props: { amountCents: 100, changeCents: null }, global: { stubs: { NuxtLink: true } } })
-    expect(noChange.find('[data-test="pay-done-change"]').exists()).toBe(false)
+describe('PaymentSummary — note buttons', () => {
+  it('offers the next three notes that cover the amount; a tap fills "given" and shows the change', async () => {
+    const w = mount(PaymentSummary, { props: { selectedCents: 800, totalCents: 800 } })
+    const notes = w.findAll('[data-test="given-quick"]')
+    expect(notes.map((n) => n.text())).toEqual(['10 €', '20 €', '50 €'])
+    await notes[1]!.trigger('click')
+    expect((w.get('[data-test="pay-given"]').element as HTMLInputElement).value).toBe('20')
+    expect(w.get('[data-test="pay-change"]').text()).toMatch(/12\.00/)
+    // Above €100 there is no note to offer: typing stays.
+    const big = mount(PaymentSummary, { props: { selectedCents: 12_000, totalCents: 12_000 } })
+    expect(big.find('[data-test="given-quick-row"]').exists()).toBe(false)
+    expect(big.find('[data-test="pay-given"]').exists()).toBe(true)
   })
 })
 
