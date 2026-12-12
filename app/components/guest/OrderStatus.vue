@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import type { SessionOrders } from '~/../server/lib/contracts/guest'
 
-const props = defineProps<{ orders: SessionOrders }>()
+const props = defineProps<{ orders: SessionOrders; open?: boolean }>()
 const { locale } = useI18n()
 const ready = computed(() => props.orders.items.filter((i) => i.productionStatus === 'done').length)
 </script>
 
 <!-- Above the menu and collapsed: guests find it at once without scrolling past the cart. -->
 <template>
-  <details class="rounded-lg border border-slate-200 bg-surface p-4" aria-live="polite" data-test="order-status">
+  <details :open="open" class="rounded-lg border border-slate-200 bg-surface p-4" aria-live="polite" data-test="order-status">
     <summary class="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
       <UIcon name="i-lucide-receipt" class="size-4 shrink-0" aria-hidden="true" />
       <span class="flex-1">{{ $t('guest.page.statusHeading') }} ({{ orders.items.length }})</span>

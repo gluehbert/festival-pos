@@ -182,8 +182,7 @@ watch(() => menu.items, (items) => {
 
     <CallWaiter v-if="branding.waiterCallsEnabled && guest.session.value" />
 
-    <OrderStatus v-if="polling.data.value?.items.length" :orders="polling.data.value" />
-
+    <!-- Right after ordering the guest sees what happens with it, opened. -->
     <section v-if="lastOrder" aria-live="polite">
       <OrderConfirmation
         ref="confirmationHeading"
@@ -193,6 +192,8 @@ watch(() => menu.items, (items) => {
         @new-order="lastOrder = null"
       />
     </section>
+
+    <OrderStatus v-if="polling.data.value?.items.length" :orders="polling.data.value" :open="!!lastOrder" />
 
     <section v-else aria-labelledby="menu-heading" class="space-y-4">
       <h2 id="menu-heading" class="sr-only">
