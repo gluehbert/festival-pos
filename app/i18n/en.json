@@ -619,6 +619,11 @@
       "confirmBody": "Guests at the tables just scan the QR code again. Phones that have left the festival can no longer order.",
       "done": "No guest phone was signed in. | 1 guest phone signed out. | {n} guest phones signed out.",
       "failed": "That did not work. Please try again."
+    },
+    "joinWaiting": {
+      "title": "One helper is waiting to join | {n} helpers are waiting to join",
+      "letInAs": "Let in as:",
+      "failed": "That did not work. Someone may have decided already; otherwise ask the admin."
     }
   },
   "admin": {
@@ -1124,7 +1129,7 @@
     },
     "join": {
       "linkTitle": "Join link for helpers",
-      "linkHint": "One link for everybody: scan, enter a name, wait. You let each person in here. Only valid while this event is active.",
+      "linkHint": "One link for everybody: scan, enter a name, wait. You let each person in here; the shift lead can do it on the service screen too. Only valid while this event is active.",
       "create": "Create link",
       "qrAlt": "QR code to join",
       "share": "Share link",

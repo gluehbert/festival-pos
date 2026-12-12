@@ -50,3 +50,7 @@ export const JoinOverviewSchema = z.object({
   })),
 })
 export type JoinOverview = z.infer<typeof JoinOverviewSchema>
+
+// The waiting room alone, for the shift lead's service screen.
+export const JoinWaitingSchema = JoinOverviewSchema.pick({ pending: true })
+export type JoinWaiting = z.infer<typeof JoinWaitingSchema>
