@@ -53,6 +53,23 @@ describe('table page actions', () => {
   })
 })
 
+describe('table page order', () => {
+  it('shows what is ready right under the two big buttons and who holds the table last', async () => {
+    const item = { ...ticket.items[0]!, paymentStatus: 'unpaid', served: false }
+    fetchMock.mockResolvedValue({ ...ticket, status: 'open', unpaidCents: 400, items: [item] })
+    // The shift lead may void a finished item: its row shows the button.
+    const w = mountAs('lead')
+    await flushPromises()
+    const html = w.html()
+    const at = (test: string) => html.indexOf(`data-test="${test}"`)
+    expect(at('ready-banner')).toBeGreaterThan(at('table-add-order'))
+    expect(at('table-checked')).toBeGreaterThan(at('ready-banner'))
+    expect(at('table-assignment')).toBeGreaterThan(at('table-checked'))
+    expect(html).toContain('staff.void.button')
+    expect(at('table-assignment')).toBeGreaterThan(html.indexOf('staff.void.button'))
+  })
+})
+
 describe('refund without an open drawer', () => {
   it('keeps the server code and links to the cash page', async () => {
     fetchMock.mockRejectedValue(apiFailure(409, 'CASH_SESSION_REQUIRED', { message: 'Open your drawer first, then refund' }))
