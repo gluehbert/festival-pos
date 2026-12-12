@@ -7,8 +7,8 @@ import { AppError } from './errors'
 import type { JoinDecision, JoinOverview } from './contracts/join'
 
 // Join by link: one code per event, helpers type their name and wait until an
-// admin lets them in. Anyone may know the code; nobody gets in without the
-// admin, which is what keeps cash and tables tied to the right person.
+// admin or the shift lead lets them in. Anyone may know the code; nobody gets
+// in without them, which is what keeps cash and tables tied to the right person.
 
 // A full waiting room means someone is spamming the link.
 export const MAX_PENDING = 30
@@ -75,7 +75,12 @@ export async function joinOverview(db: Db, ev: Event, baseUrl: string): Promise<
 
 // Let in (new account, or the known one again, active and with the chosen
 // role) or turn away. Only pending requests of this event can be decided.
-export async function decideJoin(db: Db, ev: Event, requestId: string, input: JoinDecision, adminId: string): Promise<void> {
+// The shift lead (`byLead`) lets in helpers, but never makes anyone shift
+// lead, and leaves accounts the admin switched off or made shift lead alone.
+export async function decideJoin(db: Db, ev: Event, requestId: string, input: JoinDecision, adminId: string, byLead = false): Promise<void> {
+  if (byLead && input.decision === 'approve' && input.role === 'lead') {
+    throw new AppError('FORBIDDEN', 403, 'Only an admin makes someone shift lead')
+  }
   const req = (await db.select().from(staffJoinRequests)
     .where(and(eq(staffJoinRequests.id, requestId), eq(staffJoinRequests.eventId, ev.id))).limit(1))[0]
   if (!req) throw new AppError('NOT_FOUND', 404, 'Join request not found')
@@ -84,9 +89,13 @@ export async function decideJoin(db: Db, ev: Event, requestId: string, input: Jo
   await db.transaction(async (tx) => {
     // Resolved again now: two people may have typed the same name at once, and
     // the first one let in owns it.
-    let staffId = req.staffId ?? (await tx.select({ id: staff.id }).from(staff)
-      .where(and(eq(staff.eventId, ev.id), sameName(staff.username, req.name))).limit(1))[0]?.id ?? null
+    const account = (await tx.select({ id: staff.id, role: staff.role, isActive: staff.isActive }).from(staff)
+      .where(req.staffId ? eq(staff.id, req.staffId) : and(eq(staff.eventId, ev.id), sameName(staff.username, req.name))).limit(1))[0]
+    let staffId = account?.id ?? null
     const known = staffId !== null
+    if (byLead && input.decision === 'approve' && account && (!account.isActive || account.role === 'lead')) {
+      throw new AppError('FORBIDDEN', 403, 'Only an admin lets this account in again')
+    }
     if (input.decision === 'approve') {
       if (staffId) {
         await tx.update(staff).set({ role: input.role, isActive: true }).where(eq(staff.id, staffId))
