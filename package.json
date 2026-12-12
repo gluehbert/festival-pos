@@ -11,6 +11,7 @@
   "scripts": {
     "admin:create": "node --experimental-strip-types scripts/create-admin.ts",
     "build": "node --experimental-strip-types scripts/migrate.ts && nuxt build",
+    "check:migrations": "node scripts/check-migrations.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --experimental-strip-types scripts/seed.ts",
@@ -24,6 +25,7 @@
     "screenshots": "bash scripts/screenshots-env.sh && node --experimental-strip-types tests/screenshots/scenes.ts",
     "start": "nuxt start",
     "test": "vitest run --passWithNoTests",
+    "test:access": "node --experimental-strip-types tests/access/probe.ts",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test --grep @smoke",
     "test:pg": "vitest run --config vitest.pg.config.ts",
