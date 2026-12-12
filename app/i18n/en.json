@@ -1333,6 +1333,14 @@
       "joinTitle": "New here? Scan the code",
       "joinText": "Scan with the phone camera, enter your name and wait until you are let in.",
       "joinMissing": "No join link yet. Create one in the “Helpers” tab and download the cheat sheet again."
+    },
+    "liveNow": {
+      "title": "Right now",
+      "taken": "Collected",
+      "openTables": "Open tables",
+      "undelivered": "Ready, not brought",
+      "waiting": "Helpers waiting",
+      "setup": "Setup"
     }
   },
   "errors": {},
