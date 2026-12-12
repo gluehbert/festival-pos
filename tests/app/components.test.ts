@@ -237,6 +237,16 @@ describe('OrderStatus', () => {
     expect(w.findAll('li')).toHaveLength(2)
   })
 
+  it('opens right after an order and closes again with "Order more"', async () => {
+    const orders = { tableNo: 7, ticketStatus: 'open', tableBalanceCents: 0, items: [
+      { menuItemId: 'm', nameDe: 'Bier', nameEn: 'Beer', quantity: 1, note: null, orderItemId: '1', productionStatus: 'pending' },
+    ] } as unknown as SessionOrders
+    const w = mount(OrderStatus, { props: { orders, open: true } })
+    expect(w.find('details').attributes('open')).toBeDefined()
+    await w.setProps({ open: false })
+    expect(w.find('details').attributes('open')).toBeUndefined()
+  })
+
   it('says when food waits for payment (food prepay)', () => {
     const base = { menuItemId: 'm', nameDe: 'Wurst', nameEn: 'Sausage', quantity: 1, note: null, productionStatus: 'pending' }
     const orders = { tableNo: 7, ticketStatus: 'open', tableBalanceCents: 0, items: [
