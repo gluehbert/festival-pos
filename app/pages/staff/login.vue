@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { navigateTo, useRuntimeConfig } from '#imports'
-import { homeForRole, useAuthStore } from '~/stores/auth'
-import { loadLoginPrefs, loginErrorKey, saveLoginPrefs, type LoginKind } from '~/utils/login'
+import { homeForRole, useAuthStore, type StaffRole } from '~/stores/auth'
+import { useAdminStore } from '~/stores/admin'
+import { adminStartPage, loadLoginPrefs, loginErrorKey, saveLoginPrefs, type LoginKind } from '~/utils/login'
 import { markPasskeyOffer, passkeyErrorKey, passkeysSupported } from '~/utils/passkey'
 import PreviewLogin from '~/components/staff/PreviewLogin.vue'
 
@@ -29,13 +30,20 @@ onMounted(() => {
 })
 watch(keyboard, () => { reveal.value = false })
 
+async function startPage(role: StaffRole | undefined): Promise<string> {
+  if (role !== 'admin') return homeForRole(role)
+  const admin = useAdminStore()
+  await admin.fetchEvents().catch(() => {})
+  return adminStartPage(admin.events)
+}
+
 async function submit() {
   err.value = null
   submitting.value = true
   try {
     const session = await auth.login({ username: username.value, secret: secret.value })
     saveLoginPrefs({ kind: session.via, username: username.value.trim() })
-    await navigateTo(homeForRole(session?.role))
+    await navigateTo(await startPage(session?.role))
   }
   catch (e: unknown) {
     err.value = t(`staff.login.${loginErrorKey(e)}`)
@@ -53,7 +61,7 @@ async function submitPasskey() {
     saveLoginPrefs({ kind: keyboard.value, username: session.username })
     // Works here already: no need to offer setting one up.
     markPasskeyOffer(session.username, 'done')
-    await navigateTo(homeForRole(session.role))
+    await navigateTo(await startPage(session.role))
   }
   catch (e: unknown) {
     const key = passkeyErrorKey(e)

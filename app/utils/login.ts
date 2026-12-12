@@ -46,3 +46,10 @@ export function saveLoginPrefs(prefs: LoginPrefs): void {
     // Not remembered on this device, login works anyway.
   }
 }
+
+// An admin signing in during the festival lands in the live event; without
+// one, in the list of events.
+export function adminStartPage(events: ReadonlyArray<{ id: string; isActive: boolean }>): string {
+  const live = events.find((e) => e.isActive)
+  return live ? `/admin/events/${live.id}` : '/admin/events'
+}

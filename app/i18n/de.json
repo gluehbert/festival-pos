@@ -1333,6 +1333,14 @@
       "joinTitle": "Neu dabei? Code scannen",
       "joinText": "Mit der Handykamera scannen, Namen eingeben und warten, bis du hereingelassen wirst.",
       "joinMissing": "Noch kein Beitritts-Link. Im Reiter „Helfer“ einen Link erstellen und den Spickzettel neu herunterladen."
+    },
+    "liveNow": {
+      "title": "Gerade jetzt",
+      "taken": "Kassiert",
+      "openTables": "Offene Tische",
+      "undelivered": "Fertig, nicht gebracht",
+      "waiting": "Helfer warten",
+      "setup": "Einrichtung"
     }
   },
   "errors": {},
