@@ -11,7 +11,7 @@ import {
 } from '../../db/schema'
 import { AppError, isUniqueViolation, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
-import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
+import { requireRole, SERVICE_ROLES, SERVING_ROLES } from '../../lib/rbac'
 import { log } from '../../lib/log'
 import { getIdempotencyKey } from '../../lib/idempotency'
 import {
@@ -24,6 +24,7 @@ import { acquirePaymentLock, releasePaymentLock } from '../../lib/payment-lock'
 import { findBookedPayment, ticketStatusAfter } from '../../lib/payment-replay'
 import { loadReceipt } from '../../lib/receipt'
 import { recordTableCheck } from '../../lib/table-checks'
+import { claimIfFree } from '../../lib/table-assignments'
 import { answerTableCalls } from '../../lib/waiter-calls'
 import { requireDrawer } from '../../lib/cash-sessions'
 
@@ -185,10 +186,12 @@ export default defineEventHandler(async (event) => {
     }
 
     // Someone was at the table: a call from it is answered, and the table
-    // does not count as "nothing heard for a while".
+    // does not count as "nothing heard for a while". A table nobody holds
+    // (the guests ordered by QR code) becomes the cashing waiter's.
     if (parsed.kind === 'table') {
       await answerTableCalls(db, ev.id, tableNo, staff.staffId)
       await recordTableCheck(db, ev.id, tableNo, staff.staffId)
+      if (SERVING_ROLES.includes(staff.role)) await claimIfFree(db, ev.id, tableNo, staff.staffId)
     }
     const statusAfter = await ticketStatusAfter(db, ev.id, ticketRef)
 

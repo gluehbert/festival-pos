@@ -117,6 +117,36 @@ describe('Meine Tische — table assignments', () => {
     expect(holders().map((h) => h.table_no)).toEqual([7])
   })
 
+  it('makes whoever brings or cashes at a table nobody holds responsible, but never steals', async () => {
+    const admin = insertStaff('admin', 'boss')
+    // Ordered by someone who does not serve (like a guest's QR order): nobody holds them.
+    const o5 = (await order(admin, 5, 'admin')).body.orderId
+    await order(admin, 6, 'admin')
+    const o7 = (await order(admin, 7, 'admin')).body.orderId
+    expect(holders()).toEqual([])
+    const kitchen = insertStaff('kitchen', 'koch')
+    for (const id of [o5, o7]) {
+      await call(`${API}/production/orders/[id]/done.post`, { method: 'POST', staff: as(kitchen, 'kitchen'), params: { id } })
+    }
+
+    const served = await call(`${API}/tickets/[id]/served.post`, { method: 'POST', staff: as(anna), params: { id: 't-5' }, body: {} })
+    expect(served.status).toBe(200)
+    const items = (await call<{ items: Array<{ orderItemId: string }> }>(`${API}/tickets/[id].get`, { staff: as(ben), params: { id: 't-6' } })).body.items
+    const paid = await call(`${API}/payments/index.post`, {
+      method: 'POST', staff: as(ben), body: { ticketKey: 't-6', orderItemIds: items.map((i) => i.orderItemId) },
+    })
+    expect(paid.status).toBe(201)
+    expect(holders()).toEqual([{ table_no: 5, staff_id: anna }, { table_no: 6, staff_id: ben }])
+
+    // Bringing at someone else's table, or as admin, changes nothing.
+    await assign(ben, 7)
+    await call(`${API}/tickets/[id]/served.post`, { method: 'POST', staff: as(anna), params: { id: 't-7' }, body: {} })
+    expect(holders()).toContainEqual({ table_no: 7, staff_id: ben })
+    await release(ben, 7)
+    await call(`${API}/tickets/[id]/served.post`, { method: 'POST', staff: as(admin, 'admin'), params: { id: 't-7' }, body: {} })
+    expect(holders().map((h) => h.table_no)).toEqual([5, 6])
+  })
+
   it('delivers responsibility with the tickets poll and the detail', async () => {
     await order(anna, 7)
     await assign(ben, 2)
