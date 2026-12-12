@@ -32,12 +32,13 @@ test.describe('@smoke US2 — staff cashes at table', () => {
     await expect(page.locator('[data-test="pay-submit"]')).toContainText(/20\.00/)
     await collectPayment(page)
 
-    // A fully paid ticket shows the result, the tip and the receipt with it.
-    await expect(page.locator('[data-test="pay-done-tip"]')).toBeVisible()
+    // A fully paid ticket goes back to the overview: the result with the tip,
+    // and the receipt one tap away.
+    await finishPayment(page)
+    await expect(page.locator('[data-test="pay-done"]')).toContainText(/tip/i)
     await page.getByRole('button', { name: /show receipt/i }).click()
     await expect(page.locator('[data-test="receipt-tip"]')).toBeVisible()
     await expect(page.locator('[data-test="receipt-grand-total"]')).toContainText(/20\.00/)
-    await finishPayment(page)
     await expect(page.getByRole('link', { name: /table 4\b/i })).toContainText(/empty/i)
   })
 })

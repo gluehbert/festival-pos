@@ -9,7 +9,6 @@ import { useFormat } from '~/composables/useFormat'
 import PayGroupRow from '~/components/staff/PayGroupRow.vue'
 import PaymentSummary from '~/components/staff/PaymentSummary.vue'
 import LastReceipt from '~/components/staff/LastReceipt.vue'
-import PaymentDone from '~/components/staff/PaymentDone.vue'
 import PayOrderPicker from '~/components/staff/PayOrderPicker.vue'
 import { buildPayRequest, countsForOrders, foodCounts, groupOpenItems, lockMessageKey, lockSecondsLeft, openOrders, selectionCents } from '~/composables/usePaySelection'
 
@@ -32,9 +31,6 @@ const counts = ref<Record<string, number>>({})
 // Orders picked by number: their lines are the ones paid.
 const chosenOrders = ref<Set<string>>(new Set())
 const successMessage = ref<string | null>(null)
-// Set once the ticket is fully paid: the page shows the result instead of
-// leaving at once, so the change and the receipt are still at hand.
-const done = ref<{ amountCents: number; tipCents: number; changeCents: number | null } | null>(null)
 const rejected = ref(false)
 const countdown = ref(0)
 let countdownTimer: ReturnType<typeof setInterval> | null = null
@@ -135,7 +131,11 @@ async function submit({ givenCents, tipCents }: { givenCents: number | null; tip
   if (res) {
     const changeCents = changeFor(givenCents, res.totalCents + res.tipCents)
     if (res.ticketStatusAfter === 'paid') {
-      done.value = { amountCents: res.totalCents, tipCents: res.tipCents, changeCents }
+      // Paid in full: back to the overview, which says what was cashed and
+      // the change, and keeps "Print receipt" (LastReceipt) one tap away.
+      const where = ticket.value.tableNo ? t('staff.detail.table', { n: ticket.value.tableNo }) : t('staff.detail.walkin')
+      payments.paidNotice = `${where}: ${paidMessage(res.totalCents, res.tipCents, changeCents)}`
+      await navigateTo('/staff')
       return
     }
     successMessage.value = paidMessage(res.totalCents, res.tipCents, changeCents)
@@ -162,9 +162,6 @@ async function submit({ givenCents, tipCents }: { givenCents: number | null; tip
       {{ $t('staff.pay.title') }}
     </h1>
 
-    <PaymentDone v-if="done" :amount-cents="done.amountCents" :tip-cents="done.tipCents" :change-cents="done.changeCents" />
-
-    <template v-else>
       <div
         v-if="payments.lockConflict"
         class="mt-3 flex items-center gap-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800"
@@ -242,6 +239,5 @@ async function submit({ givenCents, tipCents }: { givenCents: number | null; tip
           </li>
         </ul>
       </details>
-    </template>
   </main>
 </template>
