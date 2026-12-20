@@ -103,6 +103,15 @@ export const EndCheckSchema = z.object({
 })
 export type EndCheck = z.infer<typeof EndCheckSchema>
 
+// The admin's "Right now" tiles while an event is live.
+export const LiveNowSchema = z.object({
+  takenCents: z.number().int(),
+  openTables: z.object({ count: z.number().int().nonnegative(), totalCents: z.number().int().nonnegative() }),
+  undeliveredItems: z.number().int().nonnegative(),
+  waitingHelpers: z.number().int().nonnegative(),
+})
+export type LiveNow = z.infer<typeof LiveNowSchema>
+
 export const EventsListSchema = z.object({
   events: z.array(EventSchema),
 })
