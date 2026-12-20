@@ -27,6 +27,21 @@ jobs:
       - run: pnpm lint:layers
       - run: pnpm lint
 
+  # Schema and migrations agree, published migrations unchanged, data-losing
+  # SQL only with `-- allowed: <reason>` (scripts/check-migrations.mjs).
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+      - run: pnpm check:migrations
+
   typecheck:
     runs-on: ubuntu-latest
     steps:
@@ -109,8 +124,14 @@ jobs:
         run: psql postgres://postgres:postgres@localhost:5432/pos -c 'CREATE DATABASE pos_test'
       - name: Real-Postgres integration tests
         run: pnpm test:pg
-      - name: Migrate + seed
+      # Like a deploy: the database is at main's state with data in it, then
+      # this branch's new migrations run on top. The smokes below then use it.
+      - name: Migrate + seed main, then upgrade to this branch
         run: |
+          git fetch --no-tags --depth=1 origin main
+          git worktree add /tmp/main FETCH_HEAD
+          ln -s "$PWD/node_modules" /tmp/main/node_modules
+          (cd /tmp/main && MIGRATE=1 node --experimental-strip-types scripts/migrate.ts && pnpm db:seed)
           MIGRATE=1 node --experimental-strip-types scripts/migrate.ts
           pnpm db:seed
       - name: Build (node server)
@@ -126,6 +147,8 @@ jobs:
           done
           cat server.log
           exit 1
+      # Every route, called by everyone server/api-access.ts does not allow.
+      - run: pnpm test:access
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - name: Server log
