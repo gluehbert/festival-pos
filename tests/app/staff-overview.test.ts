@@ -23,6 +23,7 @@ beforeEach(() => {
   useCookie<string>('csrf').value = 'c'.repeat(64)
   localStorage.clear()
   fetchMock.mockImplementation(async (url: string) => {
+    if (url === '/api/tickets/join-requests') return { pending: [] }
     if (url.startsWith('/api/tickets')) {
       return { tickets: [unattended], assignments: [{ tableNo: 2, ...ANNA, assignedAt: '2026-10-16T18:00:00.000Z' }], tableRange: { from: 1, to: 4 }, serverNow: new Date().toISOString() }
     }
@@ -48,6 +49,8 @@ describe('service overview', () => {
     // Handing out and unattended tables are the shift lead's job.
     expect(w.find('[data-test="needs-someone"]').exists()).toBe(false)
     expect(w.find('[data-test="distribute-link"]').exists()).toBe(false)
+    // Letting helpers in too.
+    expect(fetchMock.mock.calls.some((c) => c[0] === '/api/tickets/join-requests')).toBe(false)
   })
 
   it('starts a waiter without tables on "All", without remembering it', async () => {
@@ -63,6 +66,7 @@ describe('service overview', () => {
   it('keeps list, paid tables, unattended tables and handing out for the shift lead', async () => {
     const w = await open('lead')
     expect(w.find('[data-test="distribute-link"]').exists()).toBe(true)
+    expect(fetchMock.mock.calls.some((c) => c[0] === '/api/tickets/join-requests')).toBe(true)
     // A new device starts with the grid of all tables; the list is one tap away.
     expect(w.find('[data-test="paid-toggle"]').exists()).toBe(false)
     await w.get('[data-test="view-list"]').trigger('click')
