@@ -296,8 +296,6 @@
       "confirm": "Collect {amount}? Tap to book",
       "cancel": "Cancel",
       "successChange": "{amount} collected · change {change}",
-      "doneTitle": "All paid",
-      "toOverview": "Back to overview",
       "submitFree": "Close without payment (€0)",
       "tip": {
         "label": "Tip",
@@ -500,7 +498,6 @@
     },
     "grid": {
       "tableWord": "Table",
-      "legend": "Colours",
       "legendState": {
         "free": "empty",
         "busy": "in progress",
@@ -619,6 +616,11 @@
       "confirmBody": "Guests at the tables just scan the QR code again. Phones that have left the festival can no longer order.",
       "done": "No guest phone was signed in. | 1 guest phone signed out. | {n} guest phones signed out.",
       "failed": "That did not work. Please try again."
+    },
+    "joinWaiting": {
+      "title": "One helper is waiting to join | {n} helpers are waiting to join",
+      "letInAs": "Let in as:",
+      "failed": "That did not work. Someone may have decided already; otherwise ask the admin."
     }
   },
   "admin": {
@@ -768,7 +770,8 @@
         "tableAssignments": "Tables per waiter",
         "usage": "App usage",
         "tips": "Tips",
-        "tipsTotal": "Total"
+        "tipsTotal": "Total",
+        "waitTimes": "Wait times per station"
       },
       "col": {
         "category": "Category",
@@ -845,6 +848,15 @@
         "guestOrders": "Orders app",
         "staffOrders": "Orders waiter",
         "none": "–"
+      },
+      "waitHint": "From the order until \"Ready\". Median: what a typical guest waits. 90 %: the slowest 10 % wait at most this long. Without rehearsal and cancelled items.",
+      "wait": {
+        "station": "Station",
+        "median": "Median",
+        "p90": "90 %",
+        "peak": "Slowest hour",
+        "peakValue": "{time} ({hour})",
+        "duration": "{time} min"
       }
     },
     "staff": {
@@ -1124,7 +1136,7 @@
     },
     "join": {
       "linkTitle": "Join link for helpers",
-      "linkHint": "One link for everybody: scan, enter a name, wait. You let each person in here. Only valid while this event is active.",
+      "linkHint": "One link for everybody: scan, enter a name, wait. You let each person in here; the shift lead can do it on the service screen too. Only valid while this event is active.",
       "create": "Create link",
       "qrAlt": "QR code to join",
       "share": "Share link",
@@ -1333,6 +1345,14 @@
       "joinTitle": "New here? Scan the code",
       "joinText": "Scan with the phone camera, enter your name and wait until you are let in.",
       "joinMissing": "No join link yet. Create one in the “Helpers” tab and download the cheat sheet again."
+    },
+    "liveNow": {
+      "title": "Right now",
+      "taken": "Collected",
+      "openTables": "Open tables",
+      "undelivered": "Ready, not brought",
+      "waiting": "Helpers waiting",
+      "setup": "Setup"
     }
   },
   "errors": {},

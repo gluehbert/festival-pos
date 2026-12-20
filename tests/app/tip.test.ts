@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PaymentSummary from '~/components/staff/PaymentSummary.vue'
-import PaymentDone from '~/components/staff/PaymentDone.vue'
 import ReceiptPrint from '~/components/staff/ReceiptPrint.vue'
 import CashBreakdown from '~/components/staff/CashBreakdown.vue'
 import TipsTable from '~/components/admin/reports/TipsTable.vue'
@@ -113,16 +112,6 @@ describe('PaymentSummary — tip', () => {
   it('no tip block for a selection of only free items', () => {
     const w = mountSummary(0)
     expect(w.find('[data-test="tip-input"]').exists()).toBe(false)
-  })
-})
-
-describe('PaymentDone — tip', () => {
-  it('shows the tip next to the amount', () => {
-    const stubs = { NuxtLink: true }
-    const w = mount(PaymentDone, { props: { amountCents: 1750, tipCents: 250, changeCents: null }, global: { stubs } })
-    expect(w.find('[data-test="pay-done-tip"]').text()).toContain('2.50')
-    const none = mount(PaymentDone, { props: { amountCents: 1750, tipCents: 0, changeCents: null }, global: { stubs } })
-    expect(none.find('[data-test="pay-done-tip"]').exists()).toBe(false)
   })
 })
 

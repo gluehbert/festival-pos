@@ -4,6 +4,7 @@ import { useAuthStore, type StaffRole } from '~/stores/auth'
 import OverviewPage from '~/pages/staff/index.vue'
 import { useWelcome } from '~/composables/useWelcome'
 import { useStaffOrderStore } from '~/stores/staffOrder'
+import { usePaymentsStore } from '~/stores/payments'
 import { useCookie } from './setup/imports'
 
 const ANNA = { staffId: '00000000-0000-4000-8000-00000000000a', username: 'anna' }
@@ -22,6 +23,7 @@ beforeEach(() => {
   useCookie<string>('csrf').value = 'c'.repeat(64)
   localStorage.clear()
   fetchMock.mockImplementation(async (url: string) => {
+    if (url === '/api/tickets/join-requests') return { pending: [] }
     if (url.startsWith('/api/tickets')) {
       return { tickets: [unattended], assignments: [{ tableNo: 2, ...ANNA, assignedAt: '2026-10-16T18:00:00.000Z' }], tableRange: { from: 1, to: 4 }, serverNow: new Date().toISOString() }
     }
@@ -47,11 +49,24 @@ describe('service overview', () => {
     // Handing out and unattended tables are the shift lead's job.
     expect(w.find('[data-test="needs-someone"]').exists()).toBe(false)
     expect(w.find('[data-test="distribute-link"]').exists()).toBe(false)
+    // Letting helpers in too.
+    expect(fetchMock.mock.calls.some((c) => c[0] === '/api/tickets/join-requests')).toBe(false)
+  })
+
+  it('starts a waiter without tables on "All", without remembering it', async () => {
+    fetchMock.mockImplementation(async (url: string) => (url.startsWith('/api/tickets')
+      ? { tickets: [unattended], assignments: [], tableRange: { from: 1, to: 4 }, serverNow: new Date().toISOString() }
+      : {}))
+    const w = await open('waiter')
+    expect(w.get('[data-test="owner-all"]').attributes('aria-pressed')).toBe('true')
+    expect(w.findAll('[data-test="table-tile"]')).toHaveLength(4)
+    expect(localStorage.getItem('staff-owner-filter')).toBeNull()
   })
 
   it('keeps list, paid tables, unattended tables and handing out for the shift lead', async () => {
     const w = await open('lead')
     expect(w.find('[data-test="distribute-link"]').exists()).toBe(true)
+    expect(fetchMock.mock.calls.some((c) => c[0] === '/api/tickets/join-requests')).toBe(true)
     // A new device starts with the grid of all tables; the list is one tap away.
     expect(w.find('[data-test="paid-toggle"]').exists()).toBe(false)
     await w.get('[data-test="view-list"]').trigger('click')
@@ -100,5 +115,13 @@ describe('short guide', () => {
     expect(w.get('[data-test="order-sent-notice"]').text()).toContain('Table 2')
     w.unmount()
     expect(useStaffOrderStore().sentNotice).toBeNull()
+  })
+
+  it('shows what a table paid in full brought in, then forgets it when the waiter moves on', async () => {
+    usePaymentsStore().paidNotice = 'Table 3: €8.00 cashed · change €12.00'
+    const w = await open('waiter')
+    expect(w.get('[data-test="pay-done"]').text()).toContain('change €12.00')
+    w.unmount()
+    expect(usePaymentsStore().paidNotice).toBeNull()
   })
 })

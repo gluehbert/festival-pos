@@ -296,8 +296,6 @@
       "confirm": "{amount} kassieren? Zum Buchen tippen",
       "cancel": "Abbrechen",
       "successChange": "{amount} kassiert · Rückgeld {change}",
-      "doneTitle": "Alles bezahlt",
-      "toOverview": "Zur Übersicht",
       "submitFree": "Ohne Zahlung abschließen (0 €)",
       "tip": {
         "label": "Trinkgeld",
@@ -500,7 +498,6 @@
     },
     "grid": {
       "tableWord": "Tisch",
-      "legend": "Farben",
       "legendState": {
         "free": "leer",
         "busy": "in Arbeit",
@@ -619,6 +616,11 @@
       "confirmBody": "Gäste am Tisch scannen einfach den QR-Code neu. Handys, die nicht mehr auf dem Fest sind, können nicht mehr bestellen.",
       "done": "Es war kein Gast-Handy angemeldet. | 1 Gast-Handy abgemeldet. | {n} Gast-Handys abgemeldet.",
       "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "joinWaiting": {
+      "title": "Ein Helfer wartet auf Freigabe | {n} Helfer warten auf Freigabe",
+      "letInAs": "Reinlassen als:",
+      "failed": "Hat nicht geklappt. Vielleicht hat schon jemand entschieden, sonst bitte den Admin fragen."
     }
   },
   "admin": {
@@ -768,7 +770,8 @@
         "tableAssignments": "Tische pro Bedienung",
         "usage": "App-Nutzung",
         "tips": "Trinkgeld",
-        "tipsTotal": "Gesamt"
+        "tipsTotal": "Gesamt",
+        "waitTimes": "Wartezeiten pro Station"
       },
       "col": {
         "category": "Kategorie",
@@ -845,6 +848,15 @@
         "guestOrders": "Bestellungen App",
         "staffOrders": "Bestellungen Bedienung",
         "none": "–"
+      },
+      "waitHint": "Von der Bestellung bis „Fertig“. Median: so lange wartet ein typischer Gast. 90 %: so lange warten die langsamsten 10 % höchstens. Ohne Probebetrieb und Stornos.",
+      "wait": {
+        "station": "Station",
+        "median": "Median",
+        "p90": "90 %",
+        "peak": "Langsamste Stunde",
+        "peakValue": "{time} ({hour})",
+        "duration": "{time} min"
       }
     },
     "staff": {
@@ -1124,7 +1136,7 @@
     },
     "join": {
       "linkTitle": "Beitritts-Link für Helfer",
-      "linkHint": "Ein Link für alle: scannen, Namen eingeben, warten. Du lässt jede Person hier herein. Gilt nur, solange dieses Event aktiv ist.",
+      "linkHint": "Ein Link für alle: scannen, Namen eingeben, warten. Du lässt jede Person hier herein, die Schichtleitung kann das auch in der Bedienungsübersicht. Gilt nur, solange dieses Event aktiv ist.",
       "create": "Link erstellen",
       "qrAlt": "QR-Code zum Beitreten",
       "share": "Link teilen",
@@ -1333,6 +1345,14 @@
       "joinTitle": "Neu dabei? Code scannen",
       "joinText": "Mit der Handykamera scannen, Namen eingeben und warten, bis du hereingelassen wirst.",
       "joinMissing": "Noch kein Beitritts-Link. Im Reiter „Helfer“ einen Link erstellen und den Spickzettel neu herunterladen."
+    },
+    "liveNow": {
+      "title": "Gerade jetzt",
+      "taken": "Kassiert",
+      "openTables": "Offene Tische",
+      "undelivered": "Fertig, nicht gebracht",
+      "waiting": "Helfer warten",
+      "setup": "Einrichtung"
     }
   },
   "errors": {},

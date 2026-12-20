@@ -4,6 +4,7 @@ import { navigateTo } from '#imports'
 import { useAuthStore } from '~/stores/auth'
 import { useTicketsStore } from '~/stores/tickets'
 import { useStaffOrderStore } from '~/stores/staffOrder'
+import { usePaymentsStore } from '~/stores/payments'
 import { usePolling } from '~/composables/usePolling'
 import TicketCard from '~/components/staff/TicketCard.vue'
 import LastReceipt from '~/components/staff/LastReceipt.vue'
@@ -18,6 +19,7 @@ import ServiceActions from '~/components/staff/ServiceActions.vue'
 import { useBranding } from '~/composables/useBranding'
 import NeedsSomeone from '~/components/staff/NeedsSomeone.vue'
 import WaiterCalls from '~/components/staff/WaiterCalls.vue'
+import JoinWaiting from '~/components/staff/JoinWaiting.vue'
 import WelcomeCard from '~/components/staff/WelcomeCard.vue'
 import { useWelcome } from '~/composables/useWelcome'
 import { matchesOwner, needsSomeone, ticketAssignee, type OwnerFilter } from '~/utils/table-grid'
@@ -26,8 +28,11 @@ const auth = useAuthStore()
 const tickets = useTicketsStore()
 // "Table 12: order sent" after a table order; gone once the waiter moves on.
 const pad = useStaffOrderStore()
+// "Table 4: €8.00 cashed · change €12.00" after a table was paid in full.
+const payments = usePaymentsStore()
 onBeforeUnmount(() => {
   pad.sentNotice = null
+  payments.paidNotice = null
 })
 // Open tables are the normal case; paid ones are one tap away for reprints.
 const filter = ref<'open' | 'paid'>('open')
@@ -75,6 +80,10 @@ onMounted(async () => {
   staffView.restore(auth.hasRole('waiter') ? 'mine' : 'all')
   if (auth.staff && auth.hasRole(['waiter', 'lead'])) welcome.restore(auth.staff.staffId)
   await loadQuietly()
+  // No tables yet (first minutes of a shift): an empty "Meine Tische" tells a
+  // newcomer nothing, so start on "Alle". Not remembered: once a table is
+  // theirs, the next visit opens on their own tables again.
+  if (owner.value === 'mine' && !hasOwnTables()) owner.value = 'all'
 })
 
 const polling = usePolling(
@@ -101,6 +110,8 @@ function setView(v: OverviewView) {
 }
 
 const assigneeOf = (t: (typeof tickets.tickets)[number]) => ticketAssignee(t, tickets.assignments)
+const hasOwnTables = () => tickets.assignments.some((a) => a.staffId === myId.value)
+  || tickets.tickets.some((t) => assigneeOf(t)?.staffId === myId.value)
 const filtered = computed(() => tickets.tickets.filter((t) => matchesOwner(assigneeOf(t), owner.value, myId.value)))
 // Under "Alle" these tables are in the list/grid anyway.
 const unattended = computed(() => (expert.value && owner.value === 'mine' ? needsSomeone(tickets.tickets, tickets.assignments) : []))
@@ -112,6 +123,10 @@ const unattended = computed(() => (expert.value && owner.value === 'mine' ? need
 
     <p v-if="pad.sentNotice" class="mt-4 flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status" data-test="order-sent-notice">
       <UIcon name="i-lucide-circle-check" class="size-4 shrink-0" aria-hidden="true" /> {{ pad.sentNotice }}
+    </p>
+
+    <p v-if="payments.paidNotice" class="mt-4 flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 font-semibold text-emerald-800" role="status" data-test="pay-done">
+      <UIcon name="i-lucide-circle-check" class="size-5 shrink-0" aria-hidden="true" /> {{ payments.paidNotice }}
     </p>
 
     <ServiceActions :mode="deviceMode" :deposit="branding.depositEnabled" :staff-meals="branding.staffMealsEnabled" />
@@ -127,6 +142,9 @@ const unattended = computed(() => (expert.value && owner.value === 'mine' ? need
     </NuxtLink>
 
     <StaleBanner :failed="tickets.syncFailed" :since="tickets.lastSyncAt" :error="tickets.syncError" @retry="polling.refresh()" />
+
+    <!-- Helpers at the join link: the shift lead lets them in from here. -->
+    <JoinWaiting v-if="expert" />
 
     <WaiterCalls v-if="branding.waiterCallsEnabled" />
 

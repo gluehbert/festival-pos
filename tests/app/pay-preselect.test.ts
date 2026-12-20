@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { useAuthStore } from '~/stores/auth'
 import PayPage from '~/pages/staff/[table]/pay.vue'
-import { useCookie } from './setup/imports'
+import { navigateTo, useCookie } from './setup/imports'
+import { usePaymentsStore } from '~/stores/payments'
 
 const route = vi.hoisted(() => ({ params: { table: '5' }, path: '/staff/5/pay', query: {} as Record<string, string> }))
 vi.mock('vue-router', () => ({ useRoute: () => route }))
@@ -68,6 +69,28 @@ describe('cashing up', () => {
     await flushPromises()
     const call = fetchMock.mock.calls.find((c) => c[0] === '/api/payments')!
     expect((call[1] as { body: { orderItemIds: string[] } }).body.orderItemIds).toEqual([other.orderItemId])
+  })
+
+  it('a table paid in full goes back to the overview with what was cashed and the change', async () => {
+    const w = mount(PayPage, { global: { stubs } })
+    await flushPromises()
+    const receipt = { paymentId: 'p', eventName: 'Fest', tableNo: 5, lines: [], totalCents: 1200, tipCents: 0, depositCents: 0, paidAt: NOW, staffUsername: 'anna' }
+    fetchMock.mockResolvedValueOnce({ paymentId: 'p', totalCents: 1200, tipCents: 0, ticketStatusAfter: 'paid', receipt })
+    w.findComponent({ name: 'PaymentSummary' }).vm.$emit('submit', { givenCents: 2000, tipCents: 0 })
+    await flushPromises()
+    expect(navigateTo).toHaveBeenCalledWith('/staff')
+    expect(usePaymentsStore().paidNotice).toBe('staff.detail.table:{"n":5}: staff.pay.successChange:{"amount":"€12.00","change":"€8.00"}')
+  })
+
+  it('a part payment stays on the page for the next guest', async () => {
+    const w = mount(PayPage, { global: { stubs } })
+    await flushPromises()
+    const receipt = { paymentId: 'p', eventName: 'Fest', tableNo: 5, lines: [], totalCents: 400, tipCents: 0, depositCents: 0, paidAt: NOW, staffUsername: 'anna' }
+    fetchMock.mockResolvedValueOnce({ paymentId: 'p', totalCents: 400, tipCents: 0, ticketStatusAfter: 'open', receipt })
+    w.findComponent({ name: 'PaymentSummary' }).vm.$emit('submit', { givenCents: null, tipCents: 0 })
+    await flushPromises()
+    expect(navigateTo).not.toHaveBeenCalledWith('/staff')
+    expect(usePaymentsStore().paidNotice).toBeNull()
   })
 
   it('"Cash food" (food prepay) starts with only the food selected', async () => {
