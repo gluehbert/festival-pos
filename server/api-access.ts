@@ -40,6 +40,7 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'admin/events/[id]/join-requests/[requestId].post.ts': ADMIN,
   'admin/events/[id]/join.get.ts': ADMIN,
   'admin/events/[id]/legal.get.ts': ADMIN,
+  'admin/events/[id]/live.get.ts': ADMIN,
   'admin/events/[id]/menu-items/import.post.ts': ADMIN,
   'admin/events/[id]/menu-items/index.get.ts': ADMIN,
   'admin/events/[id]/menu-items/index.post.ts': ADMIN,
@@ -99,6 +100,9 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'tickets/[id]/checked.post.ts': SERVICE,
   'tickets/[id]/served.post.ts': SERVICE,
   'tickets/guest-sessions/end.post.ts': LEADS,
+  // Shift lead lets helpers in from the service screen
+  'tickets/join-requests/[requestId].post.ts': LEADS,
+  'tickets/join-requests/index.get.ts': LEADS,
   'tickets/index.get.ts': SERVICE,
   'tickets/team.get.ts': LEADS,
   'waiter-calls/[id]/ack.post.ts': CALLS,
@@ -125,6 +129,8 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'event/legal.get.ts': ['anyone'],
   'events/[id]/assets/[kind].get.ts': ['anyone'],
   'healthz.get.ts': ['anyone'],
+  // Browser error reports before sign-in too; foreign origins refused.
+  'monitoring/sentry.post.ts': ['anyone'],
   'menu/index.get.ts': ['anyone'],
   // Best sellers for everyone; a guest or waiter also gets the table's own.
   'menu/popular.get.ts': ['anyone'],
