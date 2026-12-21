@@ -20,6 +20,8 @@ useHead({
 </script>
 
 <template>
+  <!-- Links the web app manifest: without it the browser cannot install the app. -->
+  <NuxtPwaManifest />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

@@ -81,22 +81,12 @@ export default defineNuxtConfig({
       scope: '/',
       start_url: '/',
       lang: 'en',
+      // Chrome on Android wants PNG icons at 192 and 512 px to install the app;
+      // the SVG (their source) serves browsers that scale it.
       icons: [
-        {
-          src: '/icons/icon-192.svg',
-          sizes: '192x192',
-          type: 'image/svg+xml',
-        },
-        {
-          src: '/icons/icon-512.svg',
-          sizes: '512x512',
-          type: 'image/svg+xml',
-        },
-        {
-          src: '/icons/apple-touch-icon.svg',
-          sizes: '180x180',
-          type: 'image/svg+xml',
-        },
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' },
       ],
     },
     workbox: {
