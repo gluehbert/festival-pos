@@ -45,7 +45,7 @@
     "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "^1.0.4",
     "@sentry/node": "^10.78.0",
-    "@sentry/vue": "^10.78.0",
+    "@sentry/vue": "^11.29.0",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
     "@vite-pwa/nuxt": "^2.0.4",
