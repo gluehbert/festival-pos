@@ -1,9 +1,11 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+import { tenantId } from './schema-tenant.ts'
 
 export const events = pgTable(
   'events',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     name: text('name').notNull(),
     pinCode: varchar('pin_code', { length: 10 }).notNull().unique(),
@@ -47,6 +49,7 @@ export const events = pgTable(
 export const menuItems = pgTable(
   'menu_items',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     nameDe: text('name_de').notNull(),
@@ -78,6 +81,7 @@ export const menuItems = pgTable(
 export const staff = pgTable(
   'staff',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     username: text('username').notNull(),
     passwordHash: text('password_hash'),
@@ -106,6 +110,7 @@ export const staff = pgTable(
 export const guestSessions = pgTable(
   'guest_sessions',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
@@ -121,6 +126,7 @@ export const guestSessions = pgTable(
 export const orders = pgTable(
   'orders',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
@@ -159,6 +165,7 @@ export const orders = pgTable(
 export const orderItems = pgTable(
   'order_items',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     orderId: uuid('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
     menuItemId: uuid('menu_item_id').notNull().references(() => menuItems.id),
@@ -206,6 +213,7 @@ export const orderItems = pgTable(
 export const payments = pgTable(
   'payments',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     staffId: uuid('staff_id').notNull().references(() => staff.id),
@@ -230,6 +238,7 @@ export const payments = pgTable(
 export const paymentItems = pgTable(
   'payment_items',
   {
+    tenantId: tenantId(),
     paymentId: uuid('payment_id').notNull().references(() => payments.id, { onDelete: 'cascade' }),
     orderItemId: uuid('order_item_id').notNull().unique().references(() => orderItems.id, { onDelete: 'cascade' }),
   },
@@ -239,6 +248,7 @@ export const paymentItems = pgTable(
 export const paymentLocks = pgTable(
   'payment_locks',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull(),
     tableNo: integer('table_no').notNull(),
@@ -257,6 +267,7 @@ export const paymentLocks = pgTable(
 export const auditLog = pgTable(
   'audit_log',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     action: text('action').notNull(),
     staffId: uuid('staff_id').references(() => staff.id, { onDelete: 'set null' }),
@@ -278,22 +289,3 @@ export const auditLog = pgTable(
 
 export type Event = typeof events.$inferSelect
 export type MenuItem = typeof menuItems.$inferSelect
-
-export const eventAssets = pgTable( // logo, dark-mode logo, flyer as base64: no file storage; size capped on upload
-  'event_assets',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
-    kind: text('kind').notNull(),
-    contentType: text('content_type').notNull(),
-    dataBase64: text('data_base64').notNull(),
-    byteSize: integer('byte_size').notNull(),
-    sha256: text('sha256').notNull(),
-    fitsDark: boolean('fits_dark'), // logo: no light plate in dark mode (lib/logo-analysis.ts); NULL = unchecked
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [
-    uniqueIndex('event_assets_event_kind_uq').on(t.eventId, t.kind),
-    check('event_assets_kind_chk', sql`${t.kind} IN ('logo','logo_dark','flyer')`),
-  ],
-)

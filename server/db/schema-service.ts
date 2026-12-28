@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { check, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+import { tenantId } from './schema-tenant'
 import { events, staff } from './schema'
 
 // "Asked at the table, nothing wanted": one row per table, overwritten on each
@@ -7,6 +8,7 @@ import { events, staff } from './schema'
 export const tableChecks = pgTable(
   'table_checks',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
@@ -21,6 +23,7 @@ export const tableChecks = pgTable(
 export const tableAssignments = pgTable(
   'table_assignments',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
@@ -39,6 +42,7 @@ export const tableAssignments = pgTable(
 export const guestScans = pgTable(
   'guest_scans',
   {
+    tenantId: tenantId(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
     count: integer('count').notNull().default(0),
@@ -52,6 +56,7 @@ export const guestScans = pgTable(
 export const waiterCalls = pgTable(
   'waiter_calls',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     tableNo: integer('table_no').notNull(),
@@ -75,6 +80,7 @@ export const waiterCalls = pgTable(
 export const stationBuzzers = pgTable(
   'station_buzzers',
   {
+    tenantId: tenantId(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     station: text('station').notNull(),
     lane: integer('lane').notNull(),
@@ -98,6 +104,7 @@ export const stationBuzzers = pgTable(
 export const productionLanes = pgTable(
   'production_lanes',
   {
+    tenantId: tenantId(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     station: text('station').notNull(),
     lane: integer('lane').notNull(),
@@ -123,6 +130,7 @@ export const maintenanceRuns = pgTable('maintenance_runs', { job: text('job').pr
 export const stationLaneSettings = pgTable(
   'station_lane_settings',
   {
+    tenantId: tenantId(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     station: text('station').notNull(),
     laneCount: integer('lane_count').notNull(),

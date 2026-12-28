@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { bigint, check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { tenantId } from './schema-tenant'
 import { events, staff } from './schema'
 
 // Failed staff logins for brute-force throttling; the sweep drops rows older than the window.
@@ -22,6 +23,7 @@ export const loginAttempts = pgTable(
 export const staffPasskeys = pgTable(
   'staff_passkeys',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     staffId: uuid('staff_id').notNull().references(() => staff.id, { onDelete: 'cascade' }),
     credentialId: text('credential_id').notNull().unique(), // base64url
@@ -57,6 +59,7 @@ export const webauthnChallenges = pgTable(
 export const staffJoinRequests = pgTable(
   'staff_join_requests',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),

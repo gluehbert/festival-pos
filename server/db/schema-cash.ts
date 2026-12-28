@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { tenantId } from './schema-tenant'
 import { events, orderItems, payments, staff } from './schema'
 
 // Cash drawer of one waiter: opened with the change float, closed with the
@@ -9,6 +10,7 @@ import { events, orderItems, payments, staff } from './schema'
 export const cashSessions = pgTable(
   'cash_sessions',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     staffId: uuid('staff_id').notNull().references(() => staff.id),
@@ -40,6 +42,7 @@ export type CashSession = typeof cashSessions.$inferSelect
 export const depositReturns = pgTable(
   'deposit_returns',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     staffId: uuid('staff_id').notNull().references(() => staff.id),
@@ -59,6 +62,7 @@ export const depositReturns = pgTable(
 export const refunds = pgTable(
   'refunds',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     orderItemId: uuid('order_item_id').notNull().unique().references(() => orderItems.id, { onDelete: 'cascade' }),

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { tenantId } from './schema-tenant'
 import { events } from './schema'
 
 // Time-dependent prices ("Happy Hour 17–18 Uhr Bier 3 €"). Evaluated in
@@ -8,6 +9,7 @@ import { events } from './schema'
 export const priceRules = pgTable(
   'price_rules',
   {
+    tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),

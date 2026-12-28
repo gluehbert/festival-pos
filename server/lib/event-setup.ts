@@ -1,9 +1,9 @@
 import { and, count, eq, isNull, or } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { eventAssets, events, menuItems } from '../db/schema'
+import { events, menuItems } from '../db/schema'
 import { staffJoinRequests } from '../db/schema-auth'
 import { priceRules } from '../db/schema-pricing'
-import { eventSetup } from '../db/schema-setup'
+import { eventAssets, eventSetup } from '../db/schema-setup'
 import { SetupSchema, SetupStepKeyEnum, type Setup, type SetupStepKey } from './contracts/setup'
 
 type Mark = Partial<{ qrDownloadedAt: Date; trialHeldAt: Date }>
