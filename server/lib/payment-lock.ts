@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull, lte } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { paymentLocks } from '../db/schema'
+import { paymentLocks } from '../db/schema-cash'
 import { AppError, isUniqueViolation } from './errors'
 
 const LOCK_TTL_SECONDS = 60

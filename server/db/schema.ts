@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
-import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+import { sameTenant, tenantId } from './schema-tenant'
 
 export const events = pgTable(
   'events',
@@ -8,7 +8,7 @@ export const events = pgTable(
     tenantId: tenantId(),
     id: uuid('id').primaryKey().defaultRandom(),
     name: text('name').notNull(),
-    pinCode: varchar('pin_code', { length: 10 }).notNull().unique(),
+    pinCode: varchar('pin_code', { length: 10 }).notNull(),
     tableRangeFrom: integer('table_range_from').notNull(),
     tableRangeTo: integer('table_range_to').notNull(),
     isActive: boolean('is_active').notNull().default(false),
@@ -40,7 +40,10 @@ export const events = pgTable(
     guestOpenLimitKitchenCents: integer('guest_open_limit_kitchen_cents').default(8000),
   },
   (t) => [
-    uniqueIndex('events_only_one_active').on(t.isActive).where(sql`${t.isActive} = true`),
+    unique('events_id_tenant_uq').on(t.id, t.tenantId),
+    // One live event and one guest PIN per tenant.
+    uniqueIndex('events_one_active_per_tenant').on(t.tenantId).where(sql`${t.isActive} = true`),
+    uniqueIndex('events_tenant_pin_uq').on(t.tenantId, t.pinCode),
     check('events_table_range_chk', sql`${t.tableRangeFrom} >= 1 AND ${t.tableRangeTo} >= ${t.tableRangeFrom}`),
     check('events_dates_chk', sql`${t.endsOn} IS NULL OR ${t.startsOn} IS NULL OR ${t.endsOn} >= ${t.startsOn}`),
   ],
@@ -68,6 +71,7 @@ export const menuItems = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('menu_items_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     index('menu_items_event_sort_idx').on(t.eventId, t.sortOrder),
     index('menu_items_event_avail_idx').on(t.eventId, t.isAvailable),
     check('menu_items_price_chk', sql`${t.priceCents} >= 0`),
@@ -102,7 +106,9 @@ export const staff = pgTable(
     check('staff_event_role_chk', sql`${t.eventId} IS NULL OR ${t.role} <> 'admin'`),
     // Login names are unique among permanent staff; a joined name only
     // within its event ("Anna" may help at every fest).
-    uniqueIndex('staff_username_uq').on(t.username).where(sql`${t.eventId} IS NULL`),
+    uniqueIndex('staff_username_uq').on(t.tenantId, t.username).where(sql`${t.eventId} IS NULL`),
+    unique('staff_id_tenant_uq').on(t.id, t.tenantId),
+    sameTenant('staff_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     uniqueIndex('staff_event_username_uq').on(t.eventId, t.username).where(sql`${t.eventId} IS NOT NULL`),
   ],
 )
@@ -118,6 +124,7 @@ export const guestSessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [
+    sameTenant('guest_sessions_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     index('guest_sessions_event_table_idx').on(t.eventId, t.tableNo),
     index('guest_sessions_expires_idx').on(t.expiresAt),
   ],
@@ -140,6 +147,8 @@ export const orders = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    unique('orders_id_tenant_uq').on(t.id, t.tenantId),
+    sameTenant('orders_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     index('orders_event_table_idx').on(t.eventId, t.tableNo),
     index('orders_event_created_idx').on(t.eventId, t.createdAt),
     index('orders_guest_session_idx').on(t.guestSessionId),
@@ -195,6 +204,7 @@ export const orderItems = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('order_items_order_tenant_fk', [t.orderId, t.tenantId], [orders.id, orders.tenantId]),
     index('order_items_order_idx').on(t.orderId),
     index('order_items_station_status_idx').on(t.station, t.productionStatus),
     index('order_items_payment_status_idx').on(t.paymentStatus),
@@ -226,6 +236,8 @@ export const payments = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    unique('payments_id_tenant_uq').on(t.id, t.tenantId),
+    sameTenant('payments_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     index('payments_event_created_idx').on(t.eventId, t.createdAt),
     uniqueIndex('payments_idem_uq')
       .on(t.eventId, t.staffId, t.idempotencyKey)
@@ -242,25 +254,9 @@ export const paymentItems = pgTable(
     paymentId: uuid('payment_id').notNull().references(() => payments.id, { onDelete: 'cascade' }),
     orderItemId: uuid('order_item_id').notNull().unique().references(() => orderItems.id, { onDelete: 'cascade' }),
   },
-  (t) => [index('payment_items_payment_idx').on(t.paymentId)],
-)
-
-export const paymentLocks = pgTable(
-  'payment_locks',
-  {
-    tenantId: tenantId(),
-    id: uuid('id').primaryKey().defaultRandom(),
-    eventId: uuid('event_id').notNull(),
-    tableNo: integer('table_no').notNull(),
-    orderId: uuid('order_id').references(() => orders.id, { onDelete: 'cascade' }),
-    staffId: uuid('staff_id').notNull().references(() => staff.id),
-    acquiredAt: timestamp('acquired_at', { withTimezone: true }).notNull().defaultNow(),
-    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  },
   (t) => [
-    uniqueIndex('payment_locks_active_uq')
-      .on(t.eventId, t.tableNo, sql`COALESCE(${t.orderId}, '00000000-0000-0000-0000-000000000000'::uuid)`),
-    index('payment_locks_expires_idx').on(t.expiresAt),
+    index('payment_items_payment_idx').on(t.paymentId),
+    sameTenant('payment_items_payment_tenant_fk', [t.paymentId, t.tenantId], [payments.id, payments.tenantId]),
   ],
 )
 

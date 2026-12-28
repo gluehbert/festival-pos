@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNotNull, lt, lte, notInArray } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { events, guestSessions, orders, paymentLocks } from '../db/schema'
+import { events, guestSessions, orders } from '../db/schema'
+import { paymentLocks } from '../db/schema-cash'
 import { eventAssets } from '../db/schema-setup'
 import { maintenanceRuns } from '../db/schema-service'
 import { loginAttempts } from '../db/schema-auth'

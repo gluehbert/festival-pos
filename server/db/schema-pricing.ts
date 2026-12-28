@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { sameTenant, tenantId } from './schema-tenant'
 import { events } from './schema'
 
 // Time-dependent prices ("Happy Hour 17–18 Uhr Bier 3 €"). Evaluated in
@@ -33,6 +33,7 @@ export const priceRules = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('price_rules_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     index('price_rules_event_idx').on(t.eventId),
     check('price_rules_kind_chk', sql`${t.kind} IN ('fixed','percent','amount')`),
     check(

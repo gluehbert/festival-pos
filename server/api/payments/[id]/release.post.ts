@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { and, eq, lt, or } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { paymentLocks } from '../../../db/schema'
+import { paymentLocks } from '../../../db/schema-cash'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole, SERVICE_ROLES } from '../../../lib/rbac'

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { getTableName } from 'drizzle-orm'
 import { claimSweep, sweep, sweepIfDue } from '../../server/lib/sweep'
 import type { Db } from '../../server/db/client'
-import { guestSessions, paymentLocks } from '../../server/db/schema'
+import { guestSessions } from '../../server/db/schema'
+import { paymentLocks } from '../../server/db/schema-cash'
 import { buildPgMem } from '../setup/pg-mem-db'
 
 describe('sweep', () => {

@@ -1,7 +1,8 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { and, asc, eq, gt } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { menuItems, orderItems, orders, paymentLocks } from '../../db/schema'
+import { menuItems, orderItems, orders } from '../../db/schema'
+import { paymentLocks } from '../../db/schema-cash'
 import { AppError, sendAppError } from '../../lib/errors'
 import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
 import {

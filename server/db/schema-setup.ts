@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { sameTenant, tenantId } from './schema-tenant'
 import { events } from './schema'
 
 // The guided setup of an event (lib/event-setup.ts), kept on the server so
@@ -14,7 +14,9 @@ export const eventSetup = pgTable('event_setup', {
   qrDownloadedAt: timestamp('qr_downloaded_at', { withTimezone: true }),
   // Last rehearsal that ended with at least one test order.
   trialHeldAt: timestamp('trial_held_at', { withTimezone: true }),
-})
+}, (t) => [
+  sameTenant('event_setup_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
+])
 
 export const eventAssets = pgTable( // logo, dark-mode logo, flyer as base64: no file storage; size capped on upload
   'event_assets',
@@ -31,6 +33,7 @@ export const eventAssets = pgTable( // logo, dark-mode logo, flyer as base64: no
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('event_assets_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     uniqueIndex('event_assets_event_kind_uq').on(t.eventId, t.kind),
     check('event_assets_kind_chk', sql`${t.kind} IN ('logo','logo_dark','flyer')`),
   ],

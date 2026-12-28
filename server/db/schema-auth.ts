@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { bigint, check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { sameTenant, tenantId } from './schema-tenant'
 import { events, staff } from './schema'
 
 // Failed staff logins for brute-force throttling; the sweep drops rows older than the window.
@@ -34,7 +34,10 @@ export const staffPasskeys = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
   },
-  (t) => [index('staff_passkeys_staff_idx').on(t.staffId)],
+  (t) => [
+    index('staff_passkeys_staff_idx').on(t.staffId),
+    sameTenant('staff_passkeys_staff_tenant_fk', [t.staffId, t.tenantId], [staff.id, staff.tenantId]),
+  ],
 )
 
 // Single-use WebAuthn challenges (lib/passkeys.ts); the sweep drops expired ones.
@@ -70,6 +73,7 @@ export const staffJoinRequests = pgTable(
     decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
   (t) => [
+    sameTenant('staff_join_requests_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     check('staff_join_requests_status_chk', sql`${t.status} IN ('pending','approved','rejected')`),
     index('staff_join_requests_event_status_idx').on(t.eventId, t.status),
   ],

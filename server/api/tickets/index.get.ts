@@ -1,7 +1,8 @@
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { and, eq, gt, ne, sql, type SQL } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { orderItems, orders, paymentLocks } from '../../db/schema'
+import { orderItems, orders } from '../../db/schema'
+import { paymentLocks } from '../../db/schema-cash'
 import { sendAppError } from '../../lib/errors'
 import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
 import {
