@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { check, foreignKey, pgTable, text, timestamp, uuid, varchar, type PgColumn } from 'drizzle-orm/pg-core'
 
 // The club or restaurant that owns a set of events, staff and orders. Every
 // table with operating data carries tenant_id; until requests carry their
@@ -29,3 +29,9 @@ export type Tenant = typeof tenants.$inferSelect
 // The owning tenant of a row. The default keeps today's single-tenant code
 // working unchanged and is dropped once every insert names its tenant.
 export const tenantId = () => uuid('tenant_id').notNull().default(DEFAULT_TENANT_ID).references(() => tenants.id)
+
+// A row and the parent it points at (event, order, payment, staff) belong to
+// the same tenant: the parent's (id, tenant_id) is unique, and this foreign
+// key on (parent_id, tenant_id) refuses a parent of another tenant.
+export const sameTenant = (name: string, columns: [PgColumn, PgColumn], parent: [PgColumn, PgColumn]) =>
+  foreignKey({ name, columns, foreignColumns: parent }).onDelete('cascade')

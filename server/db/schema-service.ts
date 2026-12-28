@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { check, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { sameTenant, tenantId } from './schema-tenant'
 import { events, staff } from './schema'
 
 // "Asked at the table, nothing wanted": one row per table, overwritten on each
@@ -15,7 +15,10 @@ export const tableChecks = pgTable(
     staffId: uuid('staff_id').references(() => staff.id, { onDelete: 'set null' }),
     checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('table_checks_event_table_uq').on(t.eventId, t.tableNo)],
+  (t) => [
+    uniqueIndex('table_checks_event_table_uq').on(t.eventId, t.tableNo),
+    sameTenant('table_checks_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
+  ],
 )
 
 // "My table": at most one responsible waiter per table and event. A waiter
@@ -31,6 +34,7 @@ export const tableAssignments = pgTable(
     assignedAt: timestamp('assigned_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('table_assignments_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     uniqueIndex('table_assignments_event_table_uq').on(t.eventId, t.tableNo),
     index('table_assignments_staff_idx').on(t.staffId),
   ],
@@ -47,7 +51,10 @@ export const guestScans = pgTable(
     tableNo: integer('table_no').notNull(),
     count: integer('count').notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.eventId, t.tableNo] })],
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.tableNo] }),
+    sameTenant('guest_scans_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
+  ],
 )
 
 // "Call the service": a guest asks for someone to come to the table, with a
@@ -68,6 +75,7 @@ export const waiterCalls = pgTable(
     visitedAt: timestamp('visited_at', { withTimezone: true }),
   },
   (t) => [
+    sameTenant('waiter_calls_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     uniqueIndex('waiter_calls_open_uq').on(t.eventId, t.tableNo).where(sql`${t.acknowledgedAt} IS NULL`),
     index('waiter_calls_event_created_idx').on(t.eventId, t.createdAt),
     check('waiter_calls_reason_chk', sql`${t.reason} IN ('pay','order','question')`),
@@ -90,6 +98,7 @@ export const stationBuzzers = pgTable(
     color: varchar('color', { length: 16 }),
   },
   (t) => [
+    sameTenant('station_buzzers_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     primaryKey({ columns: [t.eventId, t.station, t.lane] }),
     uniqueIndex('station_buzzers_key_uq').on(t.eventId, t.station, t.key),
     check('station_buzzers_lane_chk', sql`${t.lane} BETWEEN 1 AND 4`),
@@ -112,6 +121,7 @@ export const productionLanes = pgTable(
     assignedAt: timestamp('assigned_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    sameTenant('production_lanes_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     primaryKey({ columns: [t.eventId, t.station, t.lane] }),
     uniqueIndex('production_lanes_group_uq').on(t.eventId, t.station, t.groupKey),
     check('production_lanes_lane_chk', sql`${t.lane} BETWEEN 1 AND 4`),
@@ -137,6 +147,7 @@ export const stationLaneSettings = pgTable(
     pausedMask: integer('paused_mask').notNull().default(0),
   },
   (t) => [
+    sameTenant('station_lane_settings_event_tenant_fk', [t.eventId, t.tenantId], [events.id, events.tenantId]),
     primaryKey({ columns: [t.eventId, t.station] }),
     check('station_lane_settings_count_chk', sql`${t.laneCount} BETWEEN 1 AND 4`),
     check('station_lane_settings_station_chk', sql`${t.station} IN ('kitchen','bar','cafe')`),
