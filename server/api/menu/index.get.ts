@@ -1,21 +1,18 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events, menuItems } from '../../db/schema'
-import { AppError, sendAppError } from '../../lib/errors'
+import { menuItems } from '../../db/schema'
+import { sendAppError } from '../../lib/errors'
 import { MenuSchema } from '../../lib/contracts/guest'
 import { toMenuItemDto } from '../../lib/menu-dto'
 import { loadPricingRules, priceItems } from '../../lib/price-rules'
 import { routeStation } from '../../lib/cafe-routing'
+import { requireActiveEvent } from '../../lib/active-event'
 
 export default defineEventHandler(async (event) => {
   try {
     const db = getDb()
-    const evRows = await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
 
     const items = await db
       .select()

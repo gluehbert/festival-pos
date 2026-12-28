@@ -1,13 +1,13 @@
 import { defineEventHandler, readBody } from 'h3'
-import { eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events, guestSessions } from '../../db/schema'
-import { AppError, sendAppError } from '../../lib/errors'
+import { guestSessions } from '../../db/schema'
+import { sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
 import { GUEST_SESSION_MS, setGuestCookie, setStaffCookie, signGuestSession, signStaffJwt, type StaffRole } from '../../lib/auth'
 import { previewAccount, requirePreviewLogin } from '../../lib/preview-login'
 import { ensurePreviewEvent } from '../../lib/preview-demo'
 import { PreviewLoginResponseSchema, PreviewLoginSchema } from '../../lib/contracts/preview'
+import { requireActiveEvent } from '../../lib/active-event'
 
 const HOME: Record<StaffRole, string> = { waiter: '/staff', lead: '/staff', kitchen: '/production', bar: '/production', cafe: '/production', admin: '/admin/events' }
 
@@ -22,8 +22,7 @@ export default defineEventHandler(async (event) => {
     await ensurePreviewEvent(db)
 
     if (input.as === 'guest') {
-      const ev = (await db.select().from(events).where(eq(events.isActive, true)).limit(1))[0]
-      if (!ev) throw new AppError('NOT_FOUND', 404, 'No active event')
+      const ev = await requireActiveEvent(db)
       const tableNo = ev.tableRangeFrom
       const expiresAt = new Date(Date.now() + GUEST_SESSION_MS)
       const session = (await db.insert(guestSessions).values({ eventId: ev.id, tableNo, expiresAt }).returning({ id: guestSessions.id }))[0]!

@@ -1,8 +1,8 @@
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { and, eq, gt, ne, sql, type SQL } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events, orderItems, orders, paymentLocks } from '../../db/schema'
-import { AppError, sendAppError } from '../../lib/errors'
+import { orderItems, orders, paymentLocks } from '../../db/schema'
+import { sendAppError } from '../../lib/errors'
 import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
 import {
   TicketsListSchema,
@@ -14,6 +14,7 @@ import { lineTotalSql } from '../../lib/line-total'
 import { awaitingService } from '../../lib/ready'
 import { loadTableChecks } from '../../lib/table-checks'
 import { loadAssignments, loadUsernames } from '../../lib/table-assignments'
+import { requireActiveEvent } from '../../lib/active-event'
 
 // One row per ticket, summed up in Postgres: the poll runs every 4 s on
 // every service device, and loading each item of the evening made its
@@ -49,11 +50,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const now = new Date()
 
-    const evRows = await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
 
     const rows = await db
       .select({

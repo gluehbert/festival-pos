@@ -4,6 +4,7 @@ import { events, menuItems, orderItems, orders } from '../db/schema'
 import { tableAssignments } from '../db/schema-service'
 import { DEMO_MENU } from './demo-menu'
 import { previewAccount } from './preview-login'
+import { findActiveEvent } from './active-event'
 
 const PREVIEW_PIN = 'PREVIEW1'
 
@@ -20,7 +21,7 @@ const SAMPLE_ORDERS: Array<{ tableNo: number; done: boolean; items: Array<[strin
 // and a few open orders of preview-waiter (whose tables they are). An
 // existing active event is left alone; a deactivated Preview-Fest comes back.
 export async function ensurePreviewEvent(db: Db): Promise<void> {
-  if ((await db.select({ id: events.id }).from(events).where(eq(events.isActive, true)).limit(1))[0]) return
+  if (await findActiveEvent(db)) return
   const old = (await db.select({ id: events.id }).from(events).where(eq(events.pinCode, PREVIEW_PIN)).limit(1))[0]
   if (old) {
     await db.update(events).set({ isActive: true, activatedAt: new Date(), deactivatedAt: null }).where(eq(events.id, old.id))

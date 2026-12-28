@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { and, asc, eq, gt } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events, menuItems, orderItems, orders, paymentLocks } from '../../db/schema'
+import { menuItems, orderItems, orders, paymentLocks } from '../../db/schema'
 import { AppError, sendAppError } from '../../lib/errors'
 import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
 import {
@@ -13,6 +13,7 @@ import { lineTotalCents } from '../../lib/line-total'
 import { awaitingService } from '../../lib/ready'
 import { loadTableCheck } from '../../lib/table-checks'
 import { loadAssignee, loadUsernames } from '../../lib/table-assignments'
+import { requireActiveEvent } from '../../lib/active-event'
 
 // A walk-in belongs to whoever took it.
 async function walkinOwner(db: ReturnType<typeof getDb>, staffId: string | null) {
@@ -32,11 +33,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const now = new Date()
 
-    const evRows = await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
 
     const baseWhere = parsed.kind === 'walkin'
       ? and(eq(orders.eventId, ev.id), eq(orders.id, parsed.orderId!))

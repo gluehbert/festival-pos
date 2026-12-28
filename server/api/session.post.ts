@@ -1,13 +1,14 @@
 import { defineEventHandler, readBody } from 'h3'
-import { and, eq, sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { getDb } from '../db/client'
-import { events, guestSessions } from '../db/schema'
+import { guestSessions } from '../db/schema'
 import { guestScans } from '../db/schema-service'
 import { AppError, sendAppError } from '../lib/errors'
 import { GUEST_SESSION_MS, setGuestCookie, signGuestSession } from '../lib/auth'
 import { assertGuestPinAllowed, clientIp, recordGuestPinFailure } from '../lib/login-throttle'
 import { isValidTableKey, safeEqual } from '../lib/table-key'
 import { CreateGuestSessionSchema, GuestSessionSchema } from '../lib/contracts/guest'
+import { findActiveEvent } from '../lib/active-event'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -15,15 +16,9 @@ export default defineEventHandler(async (event) => {
     const input = CreateGuestSessionSchema.parse(body)
     const db = getDb()
 
-    const rows = input.eventId
-      ? await db
-          .select()
-          .from(events)
-          .where(and(eq(events.id, input.eventId), eq(events.isActive, true)))
-          .limit(1)
-      : await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-
-    const ev = rows[0]
+    // A QR code of an event that is no longer live counts as no event.
+    const live = await findActiveEvent(db)
+    const ev = live && (!input.eventId || input.eventId === live.id) ? live : undefined
     if (!ev) {
       throw new AppError('NOT_FOUND', 404, 'No active event')
     }
