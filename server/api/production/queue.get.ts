@@ -1,7 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events, menuItems, orderItems, orders } from '../../db/schema'
+import { menuItems, orderItems, orders } from '../../db/schema'
 import { AppError, sendAppError } from '../../lib/errors'
 import { kitchenReleased } from '../../lib/food-prepay'
 import { isStationRole, requireRole, STATION_ROLES } from '../../lib/rbac'
@@ -12,6 +12,7 @@ import {
   type ProductionQueueItem,
   type Station,
 } from '../../lib/contracts/production'
+import { requireActiveEvent } from '../../lib/active-event'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -30,11 +31,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const db = getDb()
-    const evRows = await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
 
     const rows = await db
       .select({

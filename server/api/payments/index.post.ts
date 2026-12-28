@@ -3,7 +3,6 @@ import { eq, inArray } from 'drizzle-orm'
 import { getDb } from '../../db/client'
 import {
   auditLog,
-  events,
   orderItems,
   orders,
   paymentItems,
@@ -27,6 +26,7 @@ import { recordTableCheck } from '../../lib/table-checks'
 import { claimIfFree } from '../../lib/table-assignments'
 import { answerTableCalls } from '../../lib/waiter-calls'
 import { requireDrawer } from '../../lib/cash-sessions'
+import { requireActiveEvent } from '../../lib/active-event'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -41,11 +41,7 @@ export default defineEventHandler(async (event) => {
 
     const db = getDb()
 
-    const evRows = await db.select().from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
     const ticketRef = parsed.kind === 'walkin'
       ? { walkOrderId: parsed.orderId! }
       : { tableNo: parsed.tableNo! }

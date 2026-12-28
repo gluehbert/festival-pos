@@ -2,7 +2,7 @@ import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { and, eq, inArray, isNull, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../../../db/client'
-import { events, orderItems, orders } from '../../../db/schema'
+import { orderItems, orders } from '../../../db/schema'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole, SERVICE_ROLES, SERVING_ROLES } from '../../../lib/rbac'
@@ -10,6 +10,7 @@ import { parseTicketKey } from '../../../lib/tickets'
 import { StationEnum } from '../../../lib/contracts/production'
 import { recordTableCheck } from '../../../lib/table-checks'
 import { claimIfFree } from '../../../lib/table-assignments'
+import { requireActiveEvent } from '../../../lib/active-event'
 
 const BodySchema = z.object({ station: StationEnum.optional() })
 
@@ -28,11 +29,7 @@ export default defineEventHandler(async (event) => {
     }
     const input = BodySchema.parse((await readBody(event)) ?? {})
     const db = getDb()
-    const evRows = await db.select({ id: events.id }).from(events).where(eq(events.isActive, true)).limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'No active event')
-    }
+    const ev = await requireActiveEvent(db)
 
     const orderIds = db
       .select({ id: orders.id })

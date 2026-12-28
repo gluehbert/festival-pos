@@ -1,7 +1,5 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
-import { eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { events } from '../../db/schema'
 import { AppError, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
 import { requireRole, SERVICE_ROLES, SERVING_ROLES } from '../../lib/rbac'
@@ -13,6 +11,7 @@ import { CreateOrderSchema, OrderSchema } from '../../lib/contracts/guest'
 import { createOrderRow, loadOrderResponse, reuseExisting } from '../../lib/order-create'
 import { claimIfFree } from '../../lib/table-assignments'
 import { answerTableCalls } from '../../lib/waiter-calls'
+import { requireActiveEvent } from '../../lib/active-event'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -21,15 +20,7 @@ export default defineEventHandler(async (event) => {
     const input = CreateOrderSchema.parse(body)
 
     const db = getDb()
-    const evRows = await db
-      .select()
-      .from(events)
-      .where(eq(events.isActive, true))
-      .limit(1)
-    const ev = evRows[0]
-    if (!ev) {
-      throw new AppError('NOT_FOUND', 404, 'Active event not found')
-    }
+    const ev = await requireActiveEvent(db)
 
     const key = getIdempotencyKey(event)
 
