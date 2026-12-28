@@ -4,6 +4,7 @@ import { staff, type Event } from '../db/schema'
 import { tableAssignments, waiterCalls } from '../db/schema-service'
 import type { CallReason, OpenCall, TableCall } from './contracts/waiter-calls'
 import { AppError, isUniqueViolation } from './errors'
+import { tenantOfEvent } from './tenant'
 
 // Nobody answered within this time: the call goes to everyone in service.
 export const ESCALATE_AFTER_MS = 2 * 60 * 1000
@@ -42,7 +43,7 @@ export async function createCall(db: Db, eventId: string, tableNo: number, reaso
   if (current?.status === 'waiting') return current
   if (current) throw new AppError('RATE_LIMITED', 429, 'The service is on the way or was just here, please wait a moment')
   try {
-    await db.insert(waiterCalls).values({ eventId, tableNo, reason })
+    await db.insert(waiterCalls).values({ tenantId: tenantOfEvent(eventId), eventId, tableNo, reason })
   }
   catch (err) {
     // Another phone at the table called at the same moment.

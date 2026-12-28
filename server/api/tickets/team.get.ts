@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   try {
     requireRole(event, TABLE_LEAD_ROLES)
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     return TeamSchema.parse({ team: await loadTeam(db, ev.id) })
   }
   catch (err) {

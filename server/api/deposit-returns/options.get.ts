@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   try {
     requireRole(event, SERVICE_ROLES)
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     if (!ev.depositEnabled) return { units: [] }
     const rows = await db
       .selectDistinct({ unitCents: menuItems.depositCents })

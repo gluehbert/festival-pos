@@ -85,6 +85,7 @@ export async function settleLines(tx: Tx, lines: SettleLine[]): Promise<string[]
     const inserted = await tx
       .insert(orderItems)
       .values({
+        tenantId: orig.tenantId,
         orderId: orig.orderId,
         menuItemId: orig.menuItemId,
         quantity: line.payQuantity,

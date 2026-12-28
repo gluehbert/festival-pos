@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const now = new Date()
 
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     const baseWhere = parsed.kind === 'walkin'
       ? and(eq(orders.eventId, ev.id), eq(orders.id, parsed.orderId!))

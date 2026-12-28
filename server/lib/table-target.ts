@@ -8,7 +8,7 @@ import { parseTicketKey } from './tickets'
 const MAX_TABLE_NO = 9999
 
 // The table ticket key (`t-<n>`) of a route plus the active event.
-export async function requireTableTarget(event: H3Event, db: Db): Promise<{ eventId: string; tableNo: number; key: string }> {
+export async function requireTableTarget(event: H3Event, db: Db): Promise<{ eventId: string; tenantId: string; tableNo: number; key: string }> {
   const key = getRouterParam(event, 'id') ?? ''
   const parsed = parseTicketKey(key)
   if (!parsed || parsed.kind !== 'table') {
@@ -18,6 +18,6 @@ export async function requireTableTarget(event: H3Event, db: Db): Promise<{ even
   if (tableNo < 1 || tableNo > MAX_TABLE_NO) {
     throw new AppError('VALIDATION', 400, `Invalid table number ${tableNo}`)
   }
-  const ev = await requireActiveEvent(db)
-  return { eventId: ev.id, tableNo, key }
+  const ev = await requireActiveEvent(db, event)
+  return { eventId: ev.id, tenantId: ev.tenantId, tableNo, key }
 }

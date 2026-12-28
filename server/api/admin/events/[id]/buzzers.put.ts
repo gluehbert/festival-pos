@@ -9,6 +9,7 @@ import { eventIdParam, loadEvent } from '../../../../lib/events'
 import { loadStationBuzzers } from '../../../../lib/production-lanes'
 import { SetStationBuzzersSchema } from '../../../../lib/contracts/production'
 import { writeAudit } from '../../../../lib/audit'
+import { requestTenantId, tenantOfEvent } from '../../../../lib/tenant'
 
 // Replaces a station's buzzers with the given keys (and colours): lane 1 is
 // the first key.
@@ -25,7 +26,7 @@ export default defineEventHandler(async (event) => {
     await db.transaction(async (tx) => {
       await tx.delete(stationBuzzers).where(and(eq(stationBuzzers.eventId, id), eq(stationBuzzers.station, station)))
       if (keys.length > 0) {
-        await tx.insert(stationBuzzers).values(keys.map((key, i) => ({ eventId: id, station, lane: i + 1, key, color: colors?.[i] ?? null })))
+        await tx.insert(stationBuzzers).values(keys.map((key, i) => ({ tenantId: tenantOfEvent(id), eventId: id, station, lane: i + 1, key, color: colors?.[i] ?? null })))
         // A new buzzer brings its lane, even if the station set fewer lanes.
         await tx.update(stationLaneSettings).set({ laneCount: keys.length }).where(and(
           eq(stationLaneSettings.eventId, id),
@@ -34,6 +35,7 @@ export default defineEventHandler(async (event) => {
         ))
       }
       await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'event_update',
         staffId: admin.staffId,
         targetKind: 'event',

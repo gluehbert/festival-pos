@@ -1,4 +1,5 @@
 import type { Db } from '../db/client'
+import type { SQL } from 'drizzle-orm'
 import { auditLog } from '../db/schema'
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -16,6 +17,7 @@ export type AuditAction =
   | 'table_takeover' | 'table_release' | 'guest_sessions_end'
 
 export interface AuditEntry {
+  tenantId: string | SQL<string>
   action: AuditAction
   staffId: string | null
   targetKind: string

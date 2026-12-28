@@ -4,6 +4,7 @@ import { guestSessions } from '../db/schema'
 import type { GuestJwtPayload } from './auth'
 import { writeAudit } from './audit'
 import { AppError } from './errors'
+import { tenantOfEvent } from './tenant'
 
 // The cookie alone is not enough: the session row must still be running.
 // It ends after GUEST_SESSION_MS or when the shift lead ends the shift.
@@ -26,6 +27,7 @@ export async function endGuestSessions(db: Db, eventId: string, staffId: string)
       .where(and(eq(guestSessions.eventId, eventId), gt(guestSessions.expiresAt, new Date())))
       .returning({ id: guestSessions.id })
     await writeAudit(tx, {
+      tenantId: tenantOfEvent(eventId),
       action: 'guest_sessions_end',
       staffId,
       targetKind: 'event',

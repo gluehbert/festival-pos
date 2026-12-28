@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import { tableChecks } from '../db/schema-service'
+import { tenantOfEvent } from './tenant'
 
 function toDate(v: Date | string): Date {
   return v instanceof Date ? v : new Date(v)
@@ -29,7 +30,7 @@ export async function recordTableCheck(db: Db, eventId: string, tableNo: number,
   const checkedAt = new Date()
   await db
     .insert(tableChecks)
-    .values({ eventId, tableNo, staffId, checkedAt })
+    .values({ tenantId: tenantOfEvent(eventId), eventId, tableNo, staffId, checkedAt })
     .onConflictDoUpdate({
       target: [tableChecks.eventId, tableChecks.tableNo],
       set: { staffId, checkedAt },

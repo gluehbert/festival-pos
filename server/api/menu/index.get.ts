@@ -12,7 +12,7 @@ import { requireActiveEvent } from '../../lib/active-event'
 export default defineEventHandler(async (event) => {
   try {
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     const items = await db
       .select()

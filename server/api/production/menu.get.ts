@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     const station = isStationRole(staff.role) ? staff.role : query.station
     if (!station) throw new AppError('VALIDATION', 400, 'station query parameter required for admin')
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const rows = await db
       .select()
       .from(menuItems)

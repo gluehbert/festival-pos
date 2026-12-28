@@ -4,6 +4,7 @@ import { AppError } from './errors'
 import { orderItems } from '../db/schema'
 import { productionLanes, stationBuzzers, stationLaneSettings } from '../db/schema-service'
 import { LANE_ROUND_MS, productionCards, laneColors, type LaneColor, type ProductionLane, type ProductionLanesSetting, type ProductionQueueItem, type Station, type StationBuzzers } from './contracts/production'
+import { tenantOfEvent } from './tenant'
 
 export interface ActiveLane { lane: number; key: string | null; color: LaneColor; paused: boolean }
 
@@ -53,7 +54,7 @@ export async function changeLanes(
     paused = []
   }
   const pausedMask = paused.reduce((m, l) => m | (1 << (l - 1)), 0)
-  await db.insert(stationLaneSettings).values({ eventId, station, laneCount, pausedMask })
+  await db.insert(stationLaneSettings).values({ tenantId: tenantOfEvent(eventId), eventId, station, laneCount, pausedMask })
     .onConflictDoUpdate({ target: [stationLaneSettings.eventId, stationLaneSettings.station], set: { laneCount, pausedMask } })
   return { laneCount, paused }
 }
@@ -100,7 +101,7 @@ export async function fillLanes(
     const next = open.find((k) => !taken.includes(k))
     if (!next) break
     // Another screen may fill the same lane at the same time: whoever wins holds it.
-    const won = (await db.insert(productionLanes).values({ eventId, station, lane, groupKey: next }).onConflictDoNothing().returning())[0]
+    const won = (await db.insert(productionLanes).values({ tenantId: tenantOfEvent(eventId), eventId, station, lane, groupKey: next }).onConflictDoNothing().returning())[0]
       ?? (await db.select().from(productionLanes).where(and(here, eq(productionLanes.lane, lane))))[0]
     if (won) held.set(lane, won)
   }

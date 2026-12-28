@@ -1,13 +1,14 @@
 import { defineEventHandler, readBody } from 'h3'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { auditLog } from '../../../db/schema'
 import { cashSessions } from '../../../db/schema-cash'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole, SERVICE_ROLES } from '../../../lib/rbac'
 import { cashFlows, expectedFrom, findOpenSessionAnyEvent, toCashSessionDto } from '../../../lib/cash-sessions'
 import { CashSessionSchema, CloseCashSessionSchema } from '../../../lib/contracts/cash'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 // Kassenabschluss: the waiter enters the counted cash; the expected amount
 // is frozen and the difference shown.
@@ -34,7 +35,8 @@ export default defineEventHandler(async (event) => {
         .where(and(eq(cashSessions.id, open.id), isNull(cashSessions.closedAt)))
         .returning()
       if (!row) throw new AppError('CONFLICT', 409, 'Cash drawer was closed meanwhile')
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'cash_close',
         staffId: me.staffId,
         targetKind: 'cash_session',

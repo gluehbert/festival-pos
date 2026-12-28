@@ -1,6 +1,5 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
 import { getDb } from '../../../../../db/client'
-import { auditLog } from '../../../../../db/schema'
 import { priceRules } from '../../../../../db/schema-pricing'
 import { sendAppError } from '../../../../../lib/errors'
 import { assertCsrf } from '../../../../../lib/csrf'
@@ -8,6 +7,8 @@ import { requireRole } from '../../../../../lib/rbac'
 import { eventIdParam, loadEvent } from '../../../../../lib/events'
 import { PriceRuleSchema } from '../../../../../lib/contracts/pricing'
 import { assertRuleTargets, ruleValues, toPriceRuleDto } from '../../../../../lib/price-rules'
+import { writeAudit } from '../../../../../lib/audit'
+import { requestTenantId } from '../../../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -20,7 +21,8 @@ export default defineEventHandler(async (event) => {
 
     const row = await db.transaction(async (tx) => {
       const inserted = (await tx.insert(priceRules).values({ ...values, eventId: ev.id }).returning())[0]!
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'price_rule_create',
         staffId: admin.staffId,
         targetKind: 'price_rule',

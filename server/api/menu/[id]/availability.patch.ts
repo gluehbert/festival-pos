@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { and, eq, isNull } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { auditLog, menuItems } from '../../../db/schema'
+import { menuItems } from '../../../db/schema'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { isStationRole, requireRole, STATION_ROLES } from '../../../lib/rbac'
@@ -9,6 +9,8 @@ import { requireActiveEvent } from '../../../lib/active-event'
 import { AdminMenuItemSchema, AvailabilityPatchSchema } from '../../../lib/contracts/admin'
 import { toAdminMenuItem } from '../../../lib/menu-dto'
 import { servedStations } from '../../../lib/cafe-routing'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -26,7 +28,7 @@ export default defineEventHandler(async (event) => {
     const input = AvailabilityPatchSchema.parse(body)
 
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const existing = (await db.select().from(menuItems).where(and(eq(menuItems.id, id), eq(menuItems.eventId, ev.id), isNull(menuItems.archivedAt))).limit(1))[0]
     if (!existing) {
       throw new AppError('NOT_FOUND', 404, 'Menu item not found')
@@ -44,7 +46,8 @@ export default defineEventHandler(async (event) => {
         .set({ isAvailable: input.isAvailable })
         .where(eq(menuItems.id, id))
         .returning()
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'menu_availability',
         staffId: staff.staffId,
         targetKind: 'menu_item',

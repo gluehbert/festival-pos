@@ -5,6 +5,7 @@ import { staffJoinRequests } from '../db/schema-auth'
 import { priceRules } from '../db/schema-pricing'
 import { eventAssets, eventSetup } from '../db/schema-setup'
 import { SetupSchema, SetupStepKeyEnum, type Setup, type SetupStepKey } from './contracts/setup'
+import { tenantOfEvent } from './tenant'
 
 type Mark = Partial<{ qrDownloadedAt: Date; trialHeldAt: Date }>
 
@@ -41,12 +42,12 @@ export async function loadSetup(db: Db, eventId: string): Promise<Setup> {
 export async function confirmSteps(db: Db, eventId: string, steps: SetupStepKey[]): Promise<void> {
   const row = (await db.select({ confirmed: eventSetup.confirmed }).from(eventSetup).where(eq(eventSetup.eventId, eventId)).limit(1))[0]
   const merged = [...new Set([...(row?.confirmed ?? []), ...steps])]
-  await db.insert(eventSetup).values({ eventId, confirmed: merged })
+  await db.insert(eventSetup).values({ tenantId: tenantOfEvent(eventId), eventId, confirmed: merged })
     .onConflictDoUpdate({ target: eventSetup.eventId, set: { confirmed: merged } })
 }
 
 // Records what the app did itself: QR codes downloaded, a rehearsal held.
 export async function markSetup(db: Pick<Db, 'insert'>, eventId: string, mark: Mark): Promise<void> {
-  await db.insert(eventSetup).values({ eventId, ...mark })
+  await db.insert(eventSetup).values({ tenantId: tenantOfEvent(eventId), eventId, ...mark })
     .onConflictDoUpdate({ target: eventSetup.eventId, set: mark })
 }

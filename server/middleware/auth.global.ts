@@ -2,6 +2,7 @@ import { createError, defineEventHandler, getCookie, setResponseHeader, type H3E
 import { eq } from 'drizzle-orm'
 import { getDb } from '../db/client'
 import { events, staff } from '../db/schema'
+import { tenants } from '../db/schema-tenant'
 import { cookieNames, verifyGuestSession, verifyStaffJwt, type GuestJwtPayload, type StaffJwtPayload, type StaffRole, type StaffTokenClaims } from '../lib/auth'
 import { log } from '../lib/log'
 
@@ -16,14 +17,15 @@ declare module 'h3' {
 // the database so deactivated or demoted staff lose access immediately, and
 // a token from before a PIN/password/role/active change (session_version)
 // is no longer accepted. Helpers who joined by link only count while their
-// event is the active one.
+// event is the active one, and nobody counts while their tenant is suspended.
 async function currentStaff(event: H3Event, claims: StaffTokenClaims): Promise<StaffJwtPayload | undefined> {
   if (!event.path.startsWith('/api/')) return claims
   let row
   try {
     row = (await getDb()
-      .select({ role: staff.role, isActive: staff.isActive, username: staff.username, sessionVersion: staff.sessionVersion, eventId: staff.eventId, eventActive: events.isActive })
+      .select({ role: staff.role, isActive: staff.isActive, username: staff.username, sessionVersion: staff.sessionVersion, eventId: staff.eventId, eventActive: events.isActive, tenantId: staff.tenantId, tenantStatus: tenants.status })
       .from(staff)
+      .innerJoin(tenants, eq(tenants.id, staff.tenantId))
       .leftJoin(events, eq(events.id, staff.eventId))
       .where(eq(staff.id, claims.staffId))
       .limit(1))[0]
@@ -44,7 +46,9 @@ async function currentStaff(event: H3Event, claims: StaffTokenClaims): Promise<S
   }
   if (!row || !row.isActive || row.sessionVersion !== claims.sessionVersion) return undefined
   if (row.eventId && !row.eventActive) return undefined
-  return { staffId: claims.staffId, role: row.role as StaffRole, username: row.username }
+  // A suspended tenant's staff are signed out until the platform lifts it.
+  if (row.tenantStatus !== 'active') return undefined
+  return { staffId: claims.staffId, role: row.role as StaffRole, username: row.username, tenantId: row.tenantId }
 }
 
 export default defineEventHandler(async (event) => {

@@ -2,6 +2,7 @@ import process from 'node:process'
 import { SignJWT, jwtVerify } from 'jose'
 import { deleteCookie, setCookie, type H3Event } from 'h3'
 import { serverEnv } from './env'
+import { DEFAULT_TENANT_ID } from '../db/schema-tenant'
 
 export type StaffRole = 'admin' | 'lead' | 'waiter' | 'kitchen' | 'bar' | 'cafe'
 
@@ -9,18 +10,25 @@ export interface StaffJwtPayload {
   staffId: string
   role: StaffRole
   username: string
+  // Set by the auth middleware from the account; read it through
+  // requestTenantId (lib/tenant.ts), which treats a missing one (route tests
+  // that set the context by hand) as the first tenant.
+  tenantId?: string
 }
 
 // What the staff cookie carries. sessionVersion must match staff.session_version,
 // which goes up when the secret, role or active flag changes: older tokens die.
 export interface StaffTokenClaims extends StaffJwtPayload {
   sessionVersion: number
+  tenantId: string
 }
 
 export interface GuestJwtPayload {
   sessionId: string
   eventId: string
   tableNo: number
+  // Missing in guest cookies from before tenants; lib/tenant.ts looks it up.
+  tenantId?: string
 }
 
 const STAFF_COOKIE = 'pos_staff'
@@ -78,6 +86,8 @@ export async function verifyStaffJwt(token: string): Promise<StaffTokenClaims> {
     staffId: String(payload.staffId),
     role: payload.role as StaffRole,
     username: String(payload.username),
+    // Tokens from before tenants belong to the first one.
+    tenantId: typeof payload.tenantId === 'string' ? payload.tenantId : DEFAULT_TENANT_ID,
     // Tokens from before session versions count as version 0.
     sessionVersion: Number(payload.sv ?? 0),
   }
@@ -108,6 +118,7 @@ export async function verifyGuestSession(token: string): Promise<GuestJwtPayload
     sessionId: String(payload.sessionId),
     eventId: String(payload.eventId),
     tableNo: Number(payload.tableNo),
+    ...(typeof payload.tenantId === 'string' ? { tenantId: payload.tenantId } : {}),
   }
 }
 

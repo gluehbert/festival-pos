@@ -14,10 +14,10 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const open = await findOpenSessionAnyEvent(db, me.staffId)
     if (!open) {
-      const ev = await requireActiveEvent(db) // 404 when nothing is live
+      const ev = await requireActiveEvent(db, event) // 404 when nothing is live
       return CurrentCashSessionSchema.parse({ session: null, otherEventName: null, required: ev.cashDrawerEnabled })
     }
-    const live = await findActiveEvent(db)
+    const live = await findActiveEvent(db, event)
     return CurrentCashSessionSchema.parse({
       session: await toCashSessionDto(db, open.session, me.username),
       otherEventName: open.otherEventName,

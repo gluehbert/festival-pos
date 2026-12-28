@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     assertCsrf(event)
     const staff = requireRole(event, TABLE_LEAD_ROLES)
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const ended = await endGuestSessions(db, ev.id, staff.staffId)
     return EndGuestSessionsResponseSchema.parse({ ended })
   }

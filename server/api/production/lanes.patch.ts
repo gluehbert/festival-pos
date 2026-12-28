@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     const station = isStationRole(staff.role) ? staff.role : input.station
     if (!station) throw new AppError('VALIDATION', 400, 'station required for admin')
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const change = 'laneCount' in input ? { laneCount: input.laneCount } : { lane: input.lane, paused: input.paused }
     return ProductionLanesSettingSchema.parse(await changeLanes(db, ev.id, station, change))
   }

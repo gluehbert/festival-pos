@@ -9,6 +9,7 @@ import { loadBranding } from '../../../../lib/branding'
 import { UpdateBrandingSchema } from '../../../../lib/contracts/branding'
 import { datesInOrder } from '../../../../lib/contracts/admin'
 import { writeAudit } from '../../../../lib/audit'
+import { requestTenantId } from '../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -36,6 +37,7 @@ export default defineEventHandler(async (event) => {
         // Long texts (programme, legal pages) only by field name.
         const short = ['name', 'accentColor', 'startsOn', 'endsOn', 'depositEnabled', 'staffMealsEnabled', 'waiterCallsEnabled', 'foodPrepayEnabled', 'cashDrawerEnabled', 'cafeClosed', 'guestOpenLimitBarCents', 'guestOpenLimitKitchenCents'] as const
         await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
           action: 'event_update',
           staffId: admin.staffId,
           targetKind: 'event',

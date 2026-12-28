@@ -1,6 +1,6 @@
 import { and, eq, gte, inArray, ne, sql } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { auditLog, menuItems, orderItems, orders } from '../db/schema'
+import { menuItems, orderItems, orders } from '../db/schema'
 import { AppError, isForeignKeyViolation, isUniqueViolation } from './errors'
 import { lineTotalSql } from './line-total'
 import { takeStock } from './stock'
@@ -9,6 +9,7 @@ import { assertGuestOpenLimit, type OpenLimits } from './guest-order-limit'
 import { loadPricingRules, priceItems } from './price-rules'
 import type { EffectivePrice } from './pricing'
 import type { CreateOrder, OrderResponseItem } from './contracts/guest'
+import { writeAudit } from './audit'
 
 const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000
 
@@ -118,7 +119,7 @@ export async function reuseExisting(
   return rows[0]?.id ?? null
 }
 
-type OrderEvent = { id: string; trialMode: boolean; depositEnabled: boolean; cafeClosed: boolean } & OpenLimits
+type OrderEvent = { id: string; tenantId: string; trialMode: boolean; depositEnabled: boolean; cafeClosed: boolean } & OpenLimits
 
 export async function createOrderRow(
   db: Db,
@@ -216,6 +217,7 @@ async function insertOrder(
     const inserted = await tx
       .insert(orders)
       .values({
+        tenantId: ev.tenantId,
         eventId: ev.id,
         tableNo: ctx.tableNo,
         kind: ctx.kind,
@@ -227,10 +229,11 @@ async function insertOrder(
       })
       .returning({ id: orders.id })
     const oid = inserted[0]!.id
-    const rows = lines.map((l) => ({ ...l, orderId: oid }))
+    const rows = lines.map((l) => ({ ...l, orderId: oid, tenantId: ev.tenantId }))
     await tx.insert(orderItems).values(rows)
     if (meal) {
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: ev.tenantId,
         action: 'staff_meal',
         staffId: ctx.createdByStaff,
         targetKind: 'order',

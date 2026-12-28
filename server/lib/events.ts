@@ -1,11 +1,13 @@
 import { getRouterParam, type H3Event } from 'h3'
 import { and, count, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { auditLog, events, orders, payments, type Event } from '../db/schema'
+import { events, orders, payments, type Event } from '../db/schema'
 import { depositReturns } from '../db/schema-cash'
 import { tableAssignments, tableChecks } from '../db/schema-service'
 import { AppError } from './errors'
 import { EventSchema, type EventDto } from './contracts/admin'
+import { writeAudit } from './audit'
+import { tenantOfEvent } from './tenant'
 
 function toIso(d: Date | string | null): string | null {
   if (d === null) return null
@@ -91,7 +93,8 @@ export async function deleteTrialData(db: Db, eventId: string, staffId: string):
       .returning({ id: orders.id })
     await tx.delete(depositReturns).where(and(eq(depositReturns.eventId, eventId), eq(depositReturns.isTrial, true)))
     const result = { orders: deletedOrders.length, payments: deletedPayments.length }
-    await tx.insert(auditLog).values({
+    await writeAudit(tx, {
+      tenantId: tenantOfEvent(eventId),
       action: 'event_trial_data_delete',
       staffId,
       targetKind: 'event',

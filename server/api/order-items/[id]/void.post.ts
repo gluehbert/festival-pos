@@ -1,13 +1,15 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { and, eq, inArray, isNotNull, ne } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { auditLog, orderItems, orders } from '../../../db/schema'
+import { orderItems, orders } from '../../../db/schema'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole, SERVICE_ROLES, TABLE_LEAD_ROLES } from '../../../lib/rbac'
 import { requireActiveEvent } from '../../../lib/active-event'
 import { OkSchema, VoidItemSchema } from '../../../lib/contracts/staff'
 import { returnStock } from '../../../lib/stock'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // Waiters may only void what kitchen/bar has not finished yet. Finished or
@@ -26,7 +28,7 @@ export default defineEventHandler(async (event) => {
     const input = VoidItemSchema.parse(await readBody(event))
 
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const item = (await db
       .select({
         paymentStatus: orderItems.paymentStatus,
@@ -78,7 +80,8 @@ export default defineEventHandler(async (event) => {
       // The quantity as voided: a partial payment may have split the line meanwhile.
       // Rehearsal orders never took stock, so there is nothing to give back.
       if (!item.isTrial) await returnStock(tx, updated[0]!.menuItemId, updated[0]!.quantity)
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'void',
         staffId: staff.staffId,
         targetKind: 'order_item',

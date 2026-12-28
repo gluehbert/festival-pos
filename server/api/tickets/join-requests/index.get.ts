@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   try {
     requireRole(event, TABLE_LEAD_ROLES)
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const { pending } = await joinOverview(db, ev, '')
     return JoinWaitingSchema.parse({ pending })
   }

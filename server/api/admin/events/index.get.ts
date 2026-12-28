@@ -1,11 +1,12 @@
 import { defineEventHandler } from 'h3'
-import { desc, sql } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
 import { events } from '../../../db/schema'
 import { sendAppError } from '../../../lib/errors'
 import { requireRole } from '../../../lib/rbac'
 import { EventsListSchema } from '../../../lib/contracts/admin'
 import { toEventDto, trialOrderCounts } from '../../../lib/events'
+import { requestTenantId } from '../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -15,6 +16,7 @@ export default defineEventHandler(async (event) => {
     const rows = await db
       .select()
       .from(events)
+      .where(eq(events.tenantId, await requestTenantId(db, event)))
       .orderBy(sql`${events.startsOn} DESC NULLS LAST`, desc(events.createdAt))
     const counts = await trialOrderCounts(db, rows.map((r) => r.id))
     return EventsListSchema.parse({

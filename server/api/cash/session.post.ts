@@ -1,6 +1,5 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
 import { getDb } from '../../db/client'
-import { auditLog } from '../../db/schema'
 import { cashSessions } from '../../db/schema-cash'
 import { AppError, isUniqueViolation, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
@@ -8,6 +7,8 @@ import { requireRole, SERVICE_ROLES } from '../../lib/rbac'
 import { requireActiveEvent } from '../../lib/active-event'
 import { toCashSessionDto } from '../../lib/cash-sessions'
 import { CashSessionSchema, OpenCashSessionSchema } from '../../lib/contracts/cash'
+import { writeAudit } from '../../lib/audit'
+import { requestTenantId } from '../../lib/tenant'
 
 // Opens the caller's cash drawer with the change float (Wechselgeld).
 export default defineEventHandler(async (event) => {
@@ -16,14 +17,15 @@ export default defineEventHandler(async (event) => {
     const me = requireRole(event, SERVICE_ROLES)
     const input = OpenCashSessionSchema.parse(await readBody(event))
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     try {
       const row = await db.transaction(async (tx) => {
         const [s] = await tx
           .insert(cashSessions)
-          .values({ eventId: ev.id, staffId: me.staffId, openingCents: input.openingCents })
+          .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: me.staffId, openingCents: input.openingCents })
           .returning()
-        await tx.insert(auditLog).values({
+        await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
           action: 'cash_open',
           staffId: me.staffId,
           targetKind: 'cash_session',

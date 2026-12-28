@@ -1,7 +1,7 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
 import { and, eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { auditLog, menuItems } from '../../db/schema'
+import { menuItems } from '../../db/schema'
 import { depositReturns } from '../../db/schema-cash'
 import { AppError, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
@@ -10,6 +10,8 @@ import { requireActiveEvent } from '../../lib/active-event'
 import { log } from '../../lib/log'
 import { requireDrawer } from '../../lib/cash-sessions'
 import { CreateDepositReturnSchema, DepositReturnSchema } from '../../lib/contracts/deposit'
+import { writeAudit } from '../../lib/audit'
+import { requestTenantId } from '../../lib/tenant'
 
 // Deposit return: the waiter pays the deposit back for returned glasses. Only
 // deposit values that exist on the menu can be booked.
@@ -19,7 +21,7 @@ export default defineEventHandler(async (event) => {
     const me = requireRole(event, SERVICE_ROLES)
     const input = CreateDepositReturnSchema.parse(await readBody(event))
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     if (!ev.depositEnabled) throw new AppError('CONFLICT', 409, 'Pfand is switched off for this event')
     const known = await db
       .select({ id: menuItems.id })
@@ -33,9 +35,10 @@ export default defineEventHandler(async (event) => {
     const row = await db.transaction(async (tx) => {
       const [r] = await tx
         .insert(depositReturns)
-        .values({ eventId: ev.id, staffId: me.staffId, unitCents: input.unitCents, quantity: input.quantity, amountCents, isTrial: ev.trialMode })
+        .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: me.staffId, unitCents: input.unitCents, quantity: input.quantity, amountCents, isTrial: ev.trialMode })
         .returning()
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'deposit_return',
         staffId: me.staffId,
         targetKind: 'deposit_return',
