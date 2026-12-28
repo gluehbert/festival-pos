@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { and, eq } from 'drizzle-orm'
 import { getDb } from '../../../../../db/client'
-import { eventAssets } from '../../../../../db/schema'
+import { eventAssets } from '../../../../../db/schema-setup'
 import { AppError, sendAppError } from '../../../../../lib/errors'
 import { assertCsrf } from '../../../../../lib/csrf'
 import { requireRole } from '../../../../../lib/rbac'

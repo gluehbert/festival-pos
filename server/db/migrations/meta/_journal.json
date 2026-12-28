@@ -281,6 +281,27 @@
       "when": 1793910971367,
       "tag": "0039_lumpy_micromacro",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798500174391,
+      "tag": "0040_tenants",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798500175566,
+      "tag": "0041_default_tenant",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798500176896,
+      "tag": "0042_tenant_id",
+      "breakpoints": true
     }
   ]
 }

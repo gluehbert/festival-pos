@@ -1,5 +1,6 @@
 import { and, eq, isNull } from 'drizzle-orm'
-import { eventAssets, events, menuItems } from '../db/schema'
+import { events, menuItems } from '../db/schema'
+import { eventAssets } from '../db/schema-setup'
 import { priceRules } from '../db/schema-pricing'
 import { stationBuzzers } from '../db/schema-service'
 import { AppError } from './errors'
