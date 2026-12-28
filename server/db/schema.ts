@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
-import { tenantId } from './schema-tenant'
+import { tenantId } from './schema-tenant.ts'
 
 export const events = pgTable(
   'events',
