@@ -59,5 +59,16 @@ test.describe('@smoke Guests rate the evening', () => {
     await openLiveEvent(admin)
     await openEventTab(admin, 'Reports')
     await expect(admin.locator('[data-test="guest-feedback-comments"]')).toContainText(sentence)
+
+    // Paid is not cooked: leave no open kitchen order behind for the other smokes.
+    const kitchen = await (await browser.newContext()).newPage()
+    await loginStaff(kitchen, 'kitchen1', '1111')
+    const empty = kitchen.getByText('No orders right now.')
+    for (let i = 0; i < 30 && !(await empty.isVisible()); i++) {
+      const button = kitchen.locator('[data-test="lane-finish"]:enabled, [data-test="lane-queue-card"] button:enabled').first()
+      if (await button.count()) await button.click()
+      else await kitchen.waitForTimeout(300)
+    }
+    await expect(empty).toBeVisible()
   })
 })
