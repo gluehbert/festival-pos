@@ -4,7 +4,7 @@ import { AppError, sendAppError } from '../../../../lib/errors'
 import { requireRole } from '../../../../lib/rbac'
 import { QrRangeQuerySchema } from '../../../../lib/contracts/admin'
 import { generateQrPdf } from '../../../../lib/pdf'
-import { publicBaseUrl } from '../../../../lib/public-url'
+import { tenantLinkBase } from '../../../../lib/tenant-links'
 import { eventIdParam, loadEvent } from '../../../../lib/events'
 import { markSetup } from '../../../../lib/event-setup'
 
@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
       event: { id: ev.id, name: ev.name },
       from: query.from,
       to: query.to,
-      appUrl: publicBaseUrl(event),
+      appUrl: await tenantLinkBase(db, event),
     })
     // Ticks off "QR-Codes" in the guided setup.
     await markSetup(db, ev.id, { qrDownloadedAt: new Date() })
