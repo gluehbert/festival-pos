@@ -595,6 +595,7 @@
         "bar": "Bar",
         "cafe": "Cake & coffee",
         "admin": "Admin",
+        "platform": "Platform (tenants)",
         "guest": "Guest"
       },
       "failed": "Sign-in failed: {reason}"
@@ -1353,6 +1354,34 @@
       "undelivered": "Ready, not brought",
       "waiting": "Helpers waiting",
       "setup": "Setup"
+    },
+    "platform": {
+      "kicker": "Platform",
+      "title": "Tenants",
+      "forbidden": "Only platform admins can open this page.",
+      "new": "New tenant",
+      "name": "Name",
+      "slug": "Short name in links",
+      "slugHint": "Lower-case letters, digits and dashes, e.g. tsv-nord",
+      "kind": "Kind",
+      "kinds": {
+        "club": "Club",
+        "gastro": "Restaurant"
+      },
+      "statuses": {
+        "active": "active",
+        "suspended": "suspended"
+      },
+      "adminUsername": "First admin: username",
+      "adminPassword": "First admin: password (at least 12 characters)",
+      "create": "Create tenant",
+      "created": "{name} is ready. Give the admin the password in person and this sign-in link:",
+      "list": "All tenants",
+      "suspend": "Suspend",
+      "activate": "Reactivate",
+      "suspended": "{name} is suspended",
+      "activated": "{name} is active again",
+      "failed": "That did not work"
     }
   },
   "errors": {},

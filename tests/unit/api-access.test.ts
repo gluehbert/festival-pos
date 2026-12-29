@@ -38,6 +38,7 @@ function callersInCode(source: string): Caller[] {
   if (/context\.guest/.test(source)) found.add('guest')
   if (/CRON_SECRET/.test(source)) found.add('cron-secret')
   if (/requirePreviewLogin\(/.test(source)) found.add('preview-only')
+  if (/requirePlatformAdmin\(event\)/.test(source)) found.add('platform')
   if (found.size === 0) found.add('anyone')
   return [...found].sort()
 }
@@ -69,7 +70,7 @@ describe('API access list (server/api-access.ts)', () => {
   })
 
   it('uses only known staff roles', () => {
-    const known = new Set<string>([...STAFF_ROLES, 'anyone', 'guest', 'staff', 'cron-secret', 'preview-only'])
+    const known = new Set<string>([...STAFF_ROLES, 'anyone', 'guest', 'staff', 'cron-secret', 'preview-only', 'platform'])
     const unknown = Object.values(apiAccess).flat().filter((c) => !known.has(c))
     expect(unknown).toEqual([])
   })

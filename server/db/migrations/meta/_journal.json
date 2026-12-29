@@ -316,6 +316,13 @@
       "when": 1798500448739,
       "tag": "0044_tenant_foreign_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798502865242,
+      "tag": "0045_platform_audit",
+      "breakpoints": true
     }
   ]
 }
