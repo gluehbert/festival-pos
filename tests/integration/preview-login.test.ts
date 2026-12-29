@@ -61,6 +61,13 @@ describe('one-tap login on Vercel preview deployments', () => {
     expect(accounts().every((a) => a.password_hash?.startsWith('$2'))).toBe(true)
   })
 
+  it('opens the platform page as the preview admin', async () => {
+    process.env.VERCEL_ENV = 'preview'
+    const res = await login('platform')
+    expect(res.body).toEqual({ to: '/admin/platform' })
+    expect(accounts().map((a) => [a.username, a.role])).toEqual([['preview-admin', 'admin']])
+  })
+
   it('reactivates a deactivated preview account', async () => {
     process.env.VERCEL_ENV = 'preview'
     await login('bar')

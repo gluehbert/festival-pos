@@ -30,10 +30,11 @@ export default defineEventHandler(async (event) => {
       return PreviewLoginResponseSchema.parse({ to: `/t/${tableNo}` })
     }
 
-    const s = await previewAccount(db, input.as)
+    // The preview admin is also a platform admin there (lib/rbac.ts).
+    const s = await previewAccount(db, input.as === 'platform' ? 'admin' : input.as)
     const role = s.role as StaffRole
     setStaffCookie(event, await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion, tenantId: s.tenantId }))
-    return PreviewLoginResponseSchema.parse({ to: HOME[role] })
+    return PreviewLoginResponseSchema.parse({ to: input.as === 'platform' ? '/admin/platform' : HOME[role] })
   }
   catch (err) {
     sendAppError(event, err)
