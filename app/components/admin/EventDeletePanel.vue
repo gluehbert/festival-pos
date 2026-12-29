@@ -5,6 +5,7 @@ import { useAdminStore } from '~/stores/admin'
 import { downloadReportCsv } from '~/utils/download-report'
 import { ReportTypeEnum } from '~/../server/lib/contracts/reports'
 import type { EventDto } from '~/../server/lib/contracts/admin'
+import { apiError } from '~/utils/api-error'
 
 const props = defineProps<{ event: EventDto }>()
 const emit = defineEmits<{ (e: 'failed', text: string): void; (e: 'deleted'): void }>()
@@ -20,6 +21,8 @@ const exportError = ref(false)
 const open = ref(false)
 const typedName = ref('')
 const busy = ref(false)
+// Restaurants keep events with payments (server answers RETENTION_LOCK).
+const locked = ref(false)
 
 const nameMatches = computed(() => typedName.value === props.event.name)
 
@@ -51,8 +54,14 @@ async function remove() {
     open.value = false
     emit('deleted')
   }
-  catch {
-    emit('failed', t('admin.toast.actionFailed'))
+  catch (e) {
+    if (apiError(e).code === 'RETENTION_LOCK') {
+      locked.value = true
+      open.value = false
+    }
+    else {
+      emit('failed', t('admin.toast.actionFailed'))
+    }
   }
   finally {
     busy.value = false
@@ -98,6 +107,9 @@ async function remove() {
         </button>
         <p v-if="!exported" class="mt-1 text-rose-900">
           {{ $t('admin.delete.needsExport') }}
+        </p>
+        <p v-if="locked" class="mt-1 font-semibold text-rose-900" role="alert" data-test="event-delete-locked">
+          {{ $t('admin.delete.retentionLock') }}
         </p>
       </li>
     </ol>

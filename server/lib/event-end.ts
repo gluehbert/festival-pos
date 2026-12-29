@@ -2,6 +2,7 @@ import { and, count, eq, isNull, ne, sql } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import { events, orderItems, orders, payments, staff } from '../db/schema'
 import { cashSessions, depositReturns, paymentLocks, refunds } from '../db/schema-cash'
+import { tenants } from '../db/schema-tenant'
 import { writeAudit } from './audit'
 import { EndCheckSchema, type EndCheck } from './contracts/admin'
 import { AppError } from './errors'
@@ -79,6 +80,12 @@ export async function deleteEvent(db: Db, eventId: string, staffId: string): Pro
     const [orderCount] = await tx.select({ n: count() }).from(orders).where(eq(orders.eventId, eventId))
     const [paymentCount] = await tx.select({ n: count() }).from(payments).where(eq(payments.eventId, eventId))
     const result = { orders: Number(orderCount?.n ?? 0), payments: Number(paymentCount?.n ?? 0) }
+    // A restaurant must keep its cash records for years (GoBD), so its
+    // events with payments stay. Clubs decide for themselves, as before.
+    const [tenant] = await tx.select({ kind: tenants.kind }).from(tenants).where(eq(tenants.id, ev.tenantId))
+    if (tenant?.kind === 'gastro' && result.payments > 0) {
+      throw new AppError('RETENTION_LOCK', 409, 'Events with payments are kept for the retention period')
+    }
     await tx.delete(paymentLocks).where(eq(paymentLocks.eventId, eventId))
     await tx.delete(refunds).where(eq(refunds.eventId, eventId))
     await tx.delete(depositReturns).where(eq(depositReturns.eventId, eventId))

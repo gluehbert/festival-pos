@@ -230,6 +230,20 @@ describe('event delete — contract', () => {
     expect(rows(`SELECT 1 FROM audit_log WHERE action = 'event_end'`)).toHaveLength(1)
   })
 
+  it('keeps a restaurant\u2019s ended event with payments, and deletes one without', async () => {
+    ctx.mem.public.none(`UPDATE tenants SET kind = 'gastro'`)
+    bookPayment()
+    await call(`${EV}/end.post`, { method: 'POST', staff: admin, params: { id: seeded.eventId } })
+    const res = await del()
+    expect(res.status).toBe(409)
+    expect(res.error?.code).toBe('RETENTION_LOCK')
+    expect(count('payments')).toBe(1)
+    expect(count('events')).toBe(1)
+
+    const empty = otherEvent({ ended: true })
+    expect((await del(empty)).status).toBe(200)
+  })
+
   it('does not touch another event', async () => {
     const other = otherEvent({ ended: true })
     ctx.mem.public.none(`INSERT INTO menu_items (event_id, name_de, name_en, price_cents, category, station) VALUES ('${other}', 'X', 'X', 100, 'food', 'kitchen')`)
