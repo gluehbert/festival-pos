@@ -7,6 +7,7 @@ import { staffPasskeys, webauthnChallenges } from '../db/schema-auth'
 import { writeAudit } from './audit'
 import { AppError } from './errors'
 import { PasskeyDtoSchema, type PasskeyDto } from './contracts/passkeys'
+import { inTenant } from './tenant'
 
 // A challenge must be answered within this time, and only once.
 export const CHALLENGE_TTL_MS = 5 * 60 * 1000
@@ -82,7 +83,7 @@ export async function removePasskey(
   db: Db,
   opts: { passkeyId: string; ownerId: string; actorId: string; revokeSessions: boolean },
 ): Promise<typeof staff.$inferSelect> {
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, sql<string>`(select ${staff.tenantId} from ${staff} where ${staff.id} = ${opts.ownerId})`, async (tx) => {
     const removed = (await tx
       .delete(staffPasskeys)
       .where(and(eq(staffPasskeys.id, opts.passkeyId), eq(staffPasskeys.staffId, opts.ownerId)))

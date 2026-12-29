@@ -8,7 +8,7 @@ import { requireActiveEvent } from '../../lib/active-event'
 import { toCashSessionDto } from '../../lib/cash-sessions'
 import { CashSessionSchema, OpenCashSessionSchema } from '../../lib/contracts/cash'
 import { writeAudit } from '../../lib/audit'
-import { requestTenantId } from '../../lib/tenant'
+import { inTenant, requestTenantId } from '../../lib/tenant'
 
 // Opens the caller's cash drawer with the change float (Wechselgeld).
 export default defineEventHandler(async (event) => {
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const ev = await requireActiveEvent(db, event)
     try {
-      const row = await db.transaction(async (tx) => {
+      const row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
         const [s] = await tx
           .insert(cashSessions)
           .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: me.staffId, openingCents: input.openingCents })

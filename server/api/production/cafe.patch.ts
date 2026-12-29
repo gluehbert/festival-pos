@@ -8,7 +8,7 @@ import { requireRole } from '../../lib/rbac'
 import { requireActiveEvent } from '../../lib/active-event'
 import { writeAudit } from '../../lib/audit'
 import { CafeClosedSchema } from '../../lib/contracts/production'
-import { requestTenantId } from '../../lib/tenant'
+import { inTenant, requestTenantId } from '../../lib/tenant'
 
 // The cafe counter closes after the Kaffeeklatsch (or opens again); while it
 // is closed, new orders of coffee and cake go to the kitchen.
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const ev = await requireActiveEvent(db, event)
     if (ev.cafeClosed !== input.closed) {
-      await db.transaction(async (tx) => {
+      await inTenant(db, await requestTenantId(db, event), async (tx) => {
         await tx.update(events).set({ cafeClosed: input.closed }).where(eq(events.id, ev.id))
         await writeAudit(tx, {
           tenantId: await requestTenantId(db, event),

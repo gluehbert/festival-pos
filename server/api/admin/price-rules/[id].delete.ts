@@ -6,7 +6,7 @@ import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole } from '../../../lib/rbac'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const current = (await db.select().from(priceRules).where(eq(priceRules.id, id)).limit(1))[0]
     if (!current) throw new AppError('NOT_FOUND', 404, 'Price rule not found')
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       await tx.delete(priceRules).where(eq(priceRules.id, id))
       await writeAudit(tx, {
         tenantId: await requestTenantId(db, event),

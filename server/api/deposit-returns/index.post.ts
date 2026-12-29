@@ -11,7 +11,7 @@ import { log } from '../../lib/log'
 import { requireDrawer } from '../../lib/cash-sessions'
 import { CreateDepositReturnSchema, DepositReturnSchema } from '../../lib/contracts/deposit'
 import { writeAudit } from '../../lib/audit'
-import { requestTenantId } from '../../lib/tenant'
+import { inTenant, requestTenantId } from '../../lib/tenant'
 
 // Deposit return: the waiter pays the deposit back for returned glasses. Only
 // deposit values that exist on the menu can be booked.
@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
     await requireDrawer(db, ev, me.staffId, 'pay the deposit back')
 
     const amountCents = -(input.unitCents * input.quantity)
-    const row = await db.transaction(async (tx) => {
+    const row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const [r] = await tx
         .insert(depositReturns)
         .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: me.staffId, unitCents: input.unitCents, quantity: input.quantity, amountCents, isTrial: ev.trialMode })

@@ -10,7 +10,7 @@ import { TableRangeSchema } from '../../../../lib/contracts/admin'
 import { eventIdParam, loadEvent, loadEventDto } from '../../../../lib/events'
 import { loadEndCheck } from '../../../../lib/event-end'
 import { diffFields, writeAudit } from '../../../../lib/audit'
-import { requestTenantId } from '../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../lib/tenant'
 
 // Changes which table numbers the event has, also while it is live. A table
 // with an open bill cannot be removed; assignments and checks of removed
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
       throw new AppError('TABLES_OPEN', 409, `Tables with open bills: ${blocked.join(', ')}`, { tableNos: blocked })
     }
 
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       await tx.update(events).set({ tableRangeFrom, tableRangeTo }).where(eq(events.id, id))
       const removed = (t: typeof tableChecks | typeof tableAssignments) =>
         and(eq(t.eventId, id), or(lt(t.tableNo, tableRangeFrom), gt(t.tableNo, tableRangeTo)))

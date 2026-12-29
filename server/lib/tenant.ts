@@ -1,6 +1,7 @@
 import { getCookie, getQuery, type H3Event } from 'h3'
 import { and, eq, sql, type SQL } from 'drizzle-orm'
 import type { Db } from '../db/client'
+import type { Tx } from './audit'
 import { events } from '../db/schema'
 import { DEFAULT_TENANT_ID, tenants } from '../db/schema-tenant'
 import { AppError } from './errors'
@@ -56,4 +57,18 @@ export async function activeTenant(db: Db, slug: unknown): Promise<{ id: string;
 // only the event id; the composite foreign keys check it anyway.
 export function tenantOfEvent(eventId: string): SQL<string> {
   return sql<string>`(select ${events.tenantId} from ${events} where ${events.id} = ${eventId})`
+}
+
+type TxConfig = Parameters<Db['transaction']>[1]
+
+// A transaction that the database itself keeps inside one tenant: row level
+// security (migration 0046) hides other tenants' rows and refuses writes for
+// them while app.tenant_id is set. Outside such a transaction nothing is set
+// and the policies let everything through, for the few places that work
+// across tenants (sign-in lookups, the platform, the nightly sweep).
+export async function inTenant<T>(db: Db, tenantId: string | SQL<string>, fn: (tx: Tx) => Promise<T>, config?: TxConfig): Promise<T> {
+  return await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.tenant_id', ${tenantId}::text, true)`)
+    return await fn(tx)
+  }, config)
 }

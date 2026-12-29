@@ -8,7 +8,7 @@ import { requireRole } from '../../../../lib/rbac'
 import { loadEventDto } from '../../../../lib/events'
 import { findActiveEvent } from '../../../../lib/active-event'
 import { writeAudit } from '../../../../lib/audit'
-import { requestTenantId } from '../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../lib/tenant'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
       throw new AppError('EVENT_STILL_ACTIVE', 409, `Event "${live.name}" is still live`, { name: live.name, id: live.id })
     }
 
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       await tx
         .update(events)
         .set({ isActive: true, activatedAt: sql`now()`, deactivatedAt: null })

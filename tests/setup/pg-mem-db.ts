@@ -1,12 +1,18 @@
 import { DataType, newDb, type IMemoryDb } from 'pg-mem'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../server/db/schema'
-import { readAllMigrationsSql } from './migrations'
-
-const migrationSql = readAllMigrationsSql()
+import { pgMemStatements } from './migrations'
 
 // Functions the migrations use that pg-mem lacks.
 export function registerPgMemFunctions(mem: IMemoryDb): void {
+  // inTenant() sets the tenant for row level security, which pg-mem lacks.
+  mem.public.registerFunction({
+    name: 'set_config',
+    args: [DataType.text, DataType.text, DataType.bool],
+    returns: DataType.text,
+    implementation: (_name: string, value: string) => value,
+    impure: true,
+  })
   mem.public.registerFunction({
     name: 'gen_random_uuid',
     returns: { kind: 'simple', name: 'uuid' } as never,
@@ -145,10 +151,7 @@ function patchPool(pool: { query: (...args: unknown[]) => unknown; connect?: (..
 export function buildPgMem(): PgMemHandle {
   const mem = newDb({ autoCreateForeignKeyIndices: true })
   registerPgMemFunctions(mem)
-  const statements = migrationSql
-    .split(/-->\s*statement-breakpoint/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0)
+  const statements = pgMemStatements()
   for (const stmt of statements) {
     mem.public.none(stmt)
   }

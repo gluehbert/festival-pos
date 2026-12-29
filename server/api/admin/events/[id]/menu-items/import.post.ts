@@ -9,7 +9,7 @@ import { MAX_IMPORT_BYTES, readMenuFile } from '../../../../../lib/menu-excel'
 import type { MenuImportResult, MenuImportRow } from '../../../../../lib/contracts/admin'
 import { eventIdParam, loadEvent } from '../../../../../lib/events'
 import { writeAudit } from '../../../../../lib/audit'
-import { requestTenantId } from '../../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../../lib/tenant'
 
 // POST multipart `file` (.xlsx or .csv). `?dryRun=1` only previews. Items are
 // matched by Name (DE) within the event: existing ones are updated,
@@ -71,7 +71,7 @@ export default defineEventHandler(async (event): Promise<MenuImportResult | unde
     }
     if (dryRun || parsed.errors.length > 0) return result
 
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       for (const it of parsed.items) {
         const current = byName.get(it.nameDe.toLowerCase())
         const values = {

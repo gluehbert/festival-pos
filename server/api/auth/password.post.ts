@@ -11,7 +11,7 @@ import { setStaffCookie, signStaffJwt, type StaffRole } from '../../lib/auth'
 import { assertLoginAllowed, clearLoginFailures, clientIp, recordLoginFailure } from '../../lib/login-throttle'
 import { ChangePasswordSchema, OkSchema } from '../../lib/contracts/staff'
 import { writeAudit } from '../../lib/audit'
-import { requestTenantId } from '../../lib/tenant'
+import { inTenant, requestTenantId } from '../../lib/tenant'
 
 // "Mein Konto": an admin changes their own password. Service, kitchen and bar
 // staff join an event by link and have no password to change. Wrong attempts
@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
     await clearLoginFailures(db, me.username, ip)
 
     const passwordHash = await bcrypt.hash(input.next, BCRYPT_COST)
-    const updated = await db.transaction(async (tx) => {
+    const updated = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const u = (await tx
         .update(staff)
         .set({ passwordHash, sessionVersion: sql`${staff.sessionVersion} + 1` })

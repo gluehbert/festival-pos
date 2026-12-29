@@ -8,7 +8,7 @@ import { eventIdParam, loadEvent } from '../../../../../lib/events'
 import { PriceRuleSchema } from '../../../../../lib/contracts/pricing'
 import { assertRuleTargets, ruleValues, toPriceRuleDto } from '../../../../../lib/price-rules'
 import { writeAudit } from '../../../../../lib/audit'
-import { requestTenantId } from '../../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     const ev = await loadEvent(db, eventIdParam(event))
     await assertRuleTargets(db, ev.id, values.menuItemIds)
 
-    const row = await db.transaction(async (tx) => {
+    const row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const inserted = (await tx.insert(priceRules).values({ ...values, eventId: ev.id }).returning())[0]!
       await writeAudit(tx, {
         tenantId: await requestTenantId(db, event),

@@ -8,6 +8,7 @@ import { AppError } from './errors'
 import { lineTotalSql } from './line-total'
 import { loadEvent } from './events'
 import { awaitingService } from './ready'
+import { inTenant, tenantOfEvent } from './tenant'
 
 const iso = (d: Date | string) => (d instanceof Date ? d : new Date(d)).toISOString()
 
@@ -51,7 +52,7 @@ export async function loadEndCheck(db: Db, eventId: string): Promise<EndCheck> {
 export async function endEvent(db: Db, eventId: string, staffId: string): Promise<EndCheck> {
   const ev = await loadEvent(db, eventId)
   if (!ev.isActive) throw new AppError('EVENT_NOT_ACTIVE', 409, 'Event is not live')
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     const ended = await tx
       .update(events)
       .set({ isActive: false, deactivatedAt: sql`now()` })
@@ -74,7 +75,7 @@ export async function deleteEvent(db: Db, eventId: string, staffId: string): Pro
   const ev = await loadEvent(db, eventId)
   if (ev.isActive) throw new AppError('EVENT_ACTIVE', 409, 'The live event cannot be deleted')
   if (!ev.deactivatedAt) throw new AppError('EVENT_NOT_ENDED', 409, 'Only ended events can be deleted')
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     const [orderCount] = await tx.select({ n: count() }).from(orders).where(eq(orders.eventId, eventId))
     const [paymentCount] = await tx.select({ n: count() }).from(payments).where(eq(payments.eventId, eventId))
     const result = { orders: Number(orderCount?.n ?? 0), payments: Number(paymentCount?.n ?? 0) }

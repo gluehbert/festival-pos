@@ -10,6 +10,7 @@ import { loadPricingRules, priceItems } from './price-rules'
 import type { EffectivePrice } from './pricing'
 import type { CreateOrder, OrderResponseItem } from './contracts/guest'
 import { writeAudit } from './audit'
+import { inTenant } from './tenant'
 
 const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000
 
@@ -184,7 +185,7 @@ async function insertOrder(
   menuById: Map<string, typeof menuItems.$inferSelect>,
   prices: Map<string, EffectivePrice>,
 ): Promise<string> {
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, ev.tenantId, async (tx) => {
     const meal = ctx.kind === 'staff_meal'
     const lines = input.items.map((it) => {
       const m = menuById.get(it.menuItemId)!

@@ -8,7 +8,7 @@ import { requireRole } from '../../../lib/rbac'
 import { CreateStaffSchema } from '../../../lib/contracts/staff-admin'
 import { BCRYPT_COST, toStaffDto } from '../../../lib/staff-admin'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     }
     let row
     try {
-      row = await db.transaction(async (tx) => {
+      row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
         const created = (await tx.insert(staff).values(values).returning())[0]!
         await writeAudit(tx, {
           tenantId: await requestTenantId(db, event),

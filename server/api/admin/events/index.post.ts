@@ -9,7 +9,7 @@ import { CreateEventSchema } from '../../../lib/contracts/admin'
 import { toEventDto } from '../../../lib/events'
 import { writeAudit } from '../../../lib/audit'
 import { copyEventSetup } from '../../../lib/event-copy'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     }
     let created
     try {
-      created = await db.transaction(async (tx) => {
+      created = await inTenant(db, await requestTenantId(db, event), async (tx) => {
         const row = (await tx
           .insert(events)
           .values({

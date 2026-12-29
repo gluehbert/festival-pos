@@ -11,7 +11,7 @@ import { requireActiveEvent } from '../../../../lib/active-event'
 import { requireDrawer } from '../../../../lib/cash-sessions'
 import { lineTotalCents } from '../../../../lib/line-total'
 import { writeAudit } from '../../../../lib/audit'
-import { requestTenantId, tenantOfEvent  } from '../../../../lib/tenant'
+import { inTenant, requestTenantId, tenantOfEvent } from '../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const RefundSchema = z.object({ reason: z.string().trim().min(3).max(200) })
@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
 
     // Hands back what was paid for the line, Pfand included.
     const amountCents = lineTotalCents(item)
-    const refundId = await db.transaction(async (tx) => {
+    const refundId = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const cancelled = await tx
         .update(orderItems)
         .set({ productionStatus: 'cancelled', voidReason: reason, voidedByStaff: me.staffId, voidedAt: new Date() })

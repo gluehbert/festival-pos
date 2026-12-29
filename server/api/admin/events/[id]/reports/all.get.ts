@@ -5,6 +5,7 @@ import { requireRole } from '../../../../../lib/rbac'
 import { ReportsAllSchema, ReportTypeEnum, type ReportType } from '../../../../../lib/contracts/reports'
 import { loadReportRows } from '../../../../../lib/reports-load'
 import { eventIdParam, loadEvent } from '../../../../../lib/events'
+import { inTenant, requestTenantId } from '../../../../../lib/tenant'
 
 // Every report from one repeatable-read snapshot, so the tables agree.
 export default defineEventHandler(async (event) => {
@@ -15,7 +16,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const { id } = await loadEvent(db, eventId)
 
-    const reports = await db.transaction(async (tx) => {
+    const reports = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const out: Record<string, unknown[]> = {}
       for (const type of ReportTypeEnum.options as ReportType[]) {
         out[type] = await loadReportRows(tx as unknown as typeof db, type, id)

@@ -7,7 +7,7 @@ import type { Tx } from './audit'
 import { AppError } from './errors'
 import { SERVING_ROLES, TABLE_LEAD_ROLES } from './rbac'
 import { writeAudit } from './audit'
-import { tenantOfEvent } from './tenant'
+import { inTenant, tenantOfEvent } from './tenant'
 
 function iso(v: Date | string): string {
   return (v instanceof Date ? v : new Date(v)).toISOString()
@@ -67,7 +67,7 @@ export async function assignTable(
   if (current && !takeOver) {
     throw new AppError('TABLE_TAKEN', 409, `Table ${tableNo} is held by ${current.username}`, { assignee: current })
   }
-  await db.transaction(async (tx) => {
+  await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     await tx
       .insert(tableAssignments)
       .values({ tenantId: tenantOfEvent(eventId), eventId, tableNo, staffId })
@@ -102,7 +102,7 @@ export async function releaseTable(
   if (!own && !(TABLE_LEAD_ROLES as readonly string[]).includes(actor.role)) {
     throw new AppError('TABLE_TAKEN', 409, `Table ${tableNo} is held by ${current.username}`, { assignee: current })
   }
-  await db.transaction(async (tx) => {
+  await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     await tx
       .delete(tableAssignments)
       .where(and(eq(tableAssignments.eventId, eventId), eq(tableAssignments.tableNo, tableNo)))
