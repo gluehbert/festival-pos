@@ -756,6 +756,8 @@
       "asOf": "Stand {time}",
       "refreshNow": "Jetzt aktualisieren",
       "exportCsv": "CSV exportieren",
+      "exportAll": "Alle Daten exportieren (JSON)",
+      "exportFailed": "Export fehlgeschlagen, bitte noch einmal versuchen",
       "empty": "Keine Daten im aktuellen Zeitraum.",
       "sections": {
         "revenue": "Umsatz nach Kategorie",

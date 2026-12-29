@@ -756,6 +756,8 @@
       "asOf": "As of {time}",
       "refreshNow": "Refresh now",
       "exportCsv": "Export CSV",
+      "exportAll": "Export all data (JSON)",
+      "exportFailed": "Export failed, please try again",
       "empty": "No data in current period.",
       "sections": {
         "revenue": "Revenue by category",
