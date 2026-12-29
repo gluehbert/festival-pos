@@ -143,7 +143,7 @@ describe('admin components', () => {
   it('AdminNav links the global admin pages', () => {
     const w = mount(AdminNav, { global: { stubs } })
     const targets = w.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(targets).toEqual(['/admin/events', '/admin/staff'])
+    expect(targets).toEqual(['/admin/events', '/admin/staff', '/admin/feedback'])
   })
 
   it('EventForm validates the PIN and table range', async () => {

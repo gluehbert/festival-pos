@@ -33,7 +33,7 @@ onBeforeUnmount(() => setLocked(false))
 
 // Keeps Tab inside the dialog.
 function trapTab(e: KeyboardEvent) {
-  const buttons = [...(root.value?.querySelectorAll<HTMLElement>('button:not(:disabled), input, [tabindex]') ?? [])]
+  const buttons = [...(root.value?.querySelectorAll<HTMLElement>('button:not(:disabled), input, textarea, [tabindex]') ?? [])]
   if (buttons.length === 0) return
   const first = buttons[0]!
   const last = buttons[buttons.length - 1]!

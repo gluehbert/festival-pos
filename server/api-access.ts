@@ -57,6 +57,8 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'admin/events/[id]/trial.put.ts': ADMIN,
   'admin/events/index.get.ts': ADMIN,
   'admin/events/index.post.ts': ADMIN,
+  'admin/feedback/[id]/done.post.ts': ADMIN,
+  'admin/feedback/index.get.ts': ADMIN,
   'admin/menu-items/[id].patch.ts': ADMIN,
   'admin/order-items/[id]/refund.post.ts': LEADS,
   'admin/price-rules/[id].delete.ts': ADMIN,
@@ -79,6 +81,8 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'auth/passkeys/register.post.ts': ['staff'],
   'auth/password.post.ts': ADMIN,
   'auth/theme.put.ts': ['staff'],
+  // Feedback on the app, from every helper
+  'feedback/app.post.ts': ['staff'],
   'csrf-token.get.ts': ['anyone'],
   'preview/login.post.ts': ['preview-only'],
   // Helpers who join by link: the request carries its own one-time token.
