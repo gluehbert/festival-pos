@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     const rows = await db
       .select({

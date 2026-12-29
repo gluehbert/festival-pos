@@ -1,12 +1,14 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
 import bcrypt from 'bcryptjs'
 import { getDb } from '../../../db/client'
-import { auditLog, staff } from '../../../db/schema'
+import { staff } from '../../../db/schema'
 import { AppError, isUniqueViolation, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole } from '../../../lib/rbac'
 import { CreateStaffSchema } from '../../../lib/contracts/staff-admin'
 import { BCRYPT_COST, toStaffDto } from '../../../lib/staff-admin'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -15,6 +17,7 @@ export default defineEventHandler(async (event) => {
     const input = CreateStaffSchema.parse(await readBody(event))
     const db = getDb()
     const values = {
+      tenantId: await requestTenantId(db, event),
       username: input.username,
       role: input.role,
       passwordHash: input.password ? await bcrypt.hash(input.password, BCRYPT_COST) : null,
@@ -24,7 +27,8 @@ export default defineEventHandler(async (event) => {
     try {
       row = await db.transaction(async (tx) => {
         const created = (await tx.insert(staff).values(values).returning())[0]!
-        await tx.insert(auditLog).values({
+        await writeAudit(tx, {
+          tenantId: await requestTenantId(db, event),
           action: 'staff_create',
           staffId: admin.staffId,
           targetKind: 'staff',

@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
       throw new AppError('VALIDATION', 400, `Invalid table ticket key '${id}'`)
     }
     const db = getDb()
-    const live = await requireActiveEvent(db)
+    const live = await requireActiveEvent(db, event)
     const ev = { id: live.id, from: live.tableRangeFrom, to: live.tableRangeTo }
     const tableNo = parsed.tableNo!
     if (tableNo < ev.from || tableNo > ev.to) {

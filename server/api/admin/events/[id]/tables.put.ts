@@ -10,6 +10,7 @@ import { TableRangeSchema } from '../../../../lib/contracts/admin'
 import { eventIdParam, loadEvent, loadEventDto } from '../../../../lib/events'
 import { loadEndCheck } from '../../../../lib/event-end'
 import { diffFields, writeAudit } from '../../../../lib/audit'
+import { requestTenantId } from '../../../../lib/tenant'
 
 // Changes which table numbers the event has, also while it is live. A table
 // with an open bill cannot be removed; assignments and checks of removed
@@ -36,6 +37,7 @@ export default defineEventHandler(async (event) => {
       await tx.delete(tableChecks).where(removed(tableChecks))
       await tx.delete(tableAssignments).where(removed(tableAssignments))
       await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'event_update',
         staffId: admin.staffId,
         targetKind: 'event',

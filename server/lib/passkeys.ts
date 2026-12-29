@@ -92,6 +92,7 @@ export async function removePasskey(
       ? (await tx.update(staff).set({ sessionVersion: sql`${staff.sessionVersion} + 1` }).where(eq(staff.id, opts.ownerId)).returning())[0]!
       : (await tx.select().from(staff).where(eq(staff.id, opts.ownerId)).limit(1))[0]!
     await writeAudit(tx, {
+      tenantId: owner.tenantId,
       action: 'passkey_remove',
       staffId: opts.actorId,
       targetKind: 'staff',

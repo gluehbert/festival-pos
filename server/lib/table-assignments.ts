@@ -1,11 +1,13 @@
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { auditLog, staff } from '../db/schema'
+import { staff } from '../db/schema'
 import { tableAssignments } from '../db/schema-service'
 import type { Assignee, TableAssignment } from './contracts/tables'
 import type { Tx } from './audit'
 import { AppError } from './errors'
 import { SERVING_ROLES, TABLE_LEAD_ROLES } from './rbac'
+import { writeAudit } from './audit'
+import { tenantOfEvent } from './tenant'
 
 function iso(v: Date | string): string {
   return (v instanceof Date ? v : new Date(v)).toISOString()
@@ -43,7 +45,7 @@ export async function loadAssignee(db: Db, eventId: string, tableNo: number): Pr
 export async function claimIfFree(db: Db, eventId: string, tableNo: number, staffId: string): Promise<boolean> {
   await db
     .insert(tableAssignments)
-    .values({ eventId, tableNo, staffId })
+    .values({ tenantId: tenantOfEvent(eventId), eventId, tableNo, staffId })
     .onConflictDoNothing({ target: [tableAssignments.eventId, tableAssignments.tableNo] })
   // Read back instead of trusting RETURNING: whoever won the race holds it.
   return (await loadAssignee(db, eventId, tableNo))?.staffId === staffId
@@ -68,13 +70,14 @@ export async function assignTable(
   await db.transaction(async (tx) => {
     await tx
       .insert(tableAssignments)
-      .values({ eventId, tableNo, staffId })
+      .values({ tenantId: tenantOfEvent(eventId), eventId, tableNo, staffId })
       .onConflictDoUpdate({
         target: [tableAssignments.eventId, tableAssignments.tableNo],
         set: { staffId, assignedAt: new Date() },
       })
     if (current) {
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: tenantOfEvent(eventId),
         action: 'table_takeover',
         staffId: actorId,
         targetKind: 'table',
@@ -104,7 +107,8 @@ export async function releaseTable(
       .delete(tableAssignments)
       .where(and(eq(tableAssignments.eventId, eventId), eq(tableAssignments.tableNo, tableNo)))
     if (!own) {
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: tenantOfEvent(eventId),
         action: 'table_release',
         staffId: actor.staffId,
         targetKind: 'table',
@@ -131,6 +135,7 @@ export async function loadTeam(db: Db, eventId: string): Promise<Assignee[]> {
     .select({ staffId: staff.id, username: staff.username })
     .from(staff)
     .where(and(
+      eq(staff.tenantId, tenantOfEvent(eventId)),
       eq(staff.isActive, true),
       inArray(staff.role, [...SERVING_ROLES]),
       or(isNull(staff.eventId), eq(staff.eventId, eventId)),

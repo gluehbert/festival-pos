@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
     }
     const input = BodySchema.parse((await readBody(event)) ?? {})
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     const orderIds = db
       .select({ id: orders.id })

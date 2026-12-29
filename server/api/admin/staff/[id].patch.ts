@@ -2,7 +2,7 @@ import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import bcrypt from 'bcryptjs'
 import { eq, sql } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { auditLog, staff } from '../../../db/schema'
+import { staff } from '../../../db/schema'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole, SERVICE_ROLES } from '../../../lib/rbac'
@@ -10,6 +10,8 @@ import { UpdateStaffSchema } from '../../../lib/contracts/staff-admin'
 import { BCRYPT_COST, toStaffDto } from '../../../lib/staff-admin'
 import { setStaffCookie, signStaffJwt, type StaffRole } from '../../../lib/auth'
 import { releaseAllOf } from '../../../lib/table-assignments'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -62,7 +64,8 @@ export default defineEventHandler(async (event) => {
       const releasedTables = !updated.isActive || (!SERVICE_ROLES.includes(updated.role as StaffRole))
         ? await releaseAllOf(tx, id)
         : 0
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'staff_update',
         staffId: admin.staffId,
         targetKind: 'staff',
@@ -81,7 +84,7 @@ export default defineEventHandler(async (event) => {
     })
     // An admin changing their own password stays logged in on this device.
     if (revokes && id === admin.staffId) {
-      setStaffCookie(event, await signStaffJwt({ staffId: id, role: row.role as StaffRole, username: row.username, sessionVersion: row.sessionVersion }))
+      setStaffCookie(event, await signStaffJwt({ staffId: id, role: row.role as StaffRole, username: row.username, sessionVersion: row.sessionVersion, tenantId: row.tenantId }))
     }
     return toStaffDto(row)
   }

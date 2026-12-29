@@ -7,7 +7,7 @@ export type Role = 'admin' | 'lead' | 'waiter' | 'kitchen' | 'bar' | 'cafe'
 export interface CallOptions {
   method?: string
   body?: unknown
-  staff?: { staffId: string; role: Role; username?: string }
+  staff?: { staffId: string; role: Role; username?: string; tenantId?: string }
   guest?: { sessionId: string; eventId: string; tableNo: number }
   params?: Record<string, string>
   url?: string

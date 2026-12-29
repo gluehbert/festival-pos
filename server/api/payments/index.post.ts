@@ -1,22 +1,13 @@
 import { defineEventHandler, readBody, setResponseStatus } from 'h3'
 import { eq, inArray } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import {
-  auditLog,
-  orderItems,
-  orders,
-  paymentItems,
-  payments,
-} from '../../db/schema'
+import { orderItems, orders, paymentItems, payments } from '../../db/schema'
 import { AppError, isUniqueViolation, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
 import { requireRole, SERVICE_ROLES, SERVING_ROLES } from '../../lib/rbac'
 import { log } from '../../lib/log'
 import { getIdempotencyKey } from '../../lib/idempotency'
-import {
-  CreatePaymentSchema,
-  PaymentResponseSchema,
-} from '../../lib/contracts/staff'
+import { CreatePaymentSchema, PaymentResponseSchema } from '../../lib/contracts/staff'
 import { parseTicketKey } from '../../lib/tickets'
 import { buildSettleLines, settleLines } from '../../lib/payment-settle'
 import { acquirePaymentLock, releasePaymentLock } from '../../lib/payment-lock'
@@ -27,6 +18,8 @@ import { claimIfFree } from '../../lib/table-assignments'
 import { answerTableCalls } from '../../lib/waiter-calls'
 import { requireDrawer } from '../../lib/cash-sessions'
 import { requireActiveEvent } from '../../lib/active-event'
+import { writeAudit } from '../../lib/audit'
+import { requestTenantId } from '../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -41,7 +34,7 @@ export default defineEventHandler(async (event) => {
 
     const db = getDb()
 
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     const ticketRef = parsed.kind === 'walkin'
       ? { walkOrderId: parsed.orderId! }
       : { tableNo: parsed.tableNo! }
@@ -147,13 +140,14 @@ export default defineEventHandler(async (event) => {
         const paidIds = await settleLines(tx, lines)
         const inserted = await tx
           .insert(payments)
-          .values({ eventId: ev.id, staffId: staff.staffId, totalCents, tipCents: input.tipCents, isTrial, idempotencyKey: key })
+          .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: staff.staffId, totalCents, tipCents: input.tipCents, isTrial, idempotencyKey: key })
           .returning({ id: payments.id })
         const pid = inserted[0]!.id
         await tx
           .insert(paymentItems)
-          .values(paidIds.map((id) => ({ paymentId: pid, orderItemId: id })))
-        await tx.insert(auditLog).values({
+          .values(paidIds.map((id) => ({ tenantId: ev.tenantId, paymentId: pid, orderItemId: id })))
+        await writeAudit(tx, {
+          tenantId: await requestTenantId(db, event),
           action: 'payment',
           staffId: staff.staffId,
           targetKind: 'payment',

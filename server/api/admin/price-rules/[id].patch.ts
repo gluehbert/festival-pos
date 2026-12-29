@@ -1,13 +1,14 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../../db/client'
-import { auditLog } from '../../../db/schema'
 import { priceRules } from '../../../db/schema-pricing'
 import { AppError, sendAppError } from '../../../lib/errors'
 import { assertCsrf } from '../../../lib/csrf'
 import { requireRole } from '../../../lib/rbac'
 import { PriceRulePatchSchema, PriceRuleSchema } from '../../../lib/contracts/pricing'
 import { assertRuleTargets, ruleValues, toPriceRuleDto } from '../../../lib/price-rules'
+import { writeAudit } from '../../../lib/audit'
+import { requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -28,7 +29,8 @@ export default defineEventHandler(async (event) => {
 
     const row = await db.transaction(async (tx) => {
       const updated = (await tx.update(priceRules).set({ ...values, updatedAt: new Date() }).where(eq(priceRules.id, id)).returning())[0]!
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'price_rule_update',
         staffId: admin.staffId,
         targetKind: 'price_rule',

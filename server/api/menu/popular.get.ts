@@ -11,7 +11,7 @@ import { requireActiveEvent } from '../../lib/active-event'
 export default defineEventHandler(async (event) => {
   try {
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     let tableNo: number | null = null
     const raw = getQuery(event).table

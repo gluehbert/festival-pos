@@ -8,6 +8,7 @@ import { requireRole } from '../../../../../lib/rbac'
 import { loadBranding } from '../../../../../lib/branding'
 import { AssetKindEnum } from '../../../../../lib/contracts/branding'
 import { writeAudit } from '../../../../../lib/audit'
+import { requestTenantId } from '../../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -25,7 +26,7 @@ export default defineEventHandler(async (event) => {
         .where(and(eq(eventAssets.eventId, id), eq(eventAssets.kind, kind.data)))
         .returning({ sha256: eventAssets.sha256 })
       if (gone.length === 0) return // nothing there, nothing to log
-      await writeAudit(tx, { action: 'asset_delete', staffId: admin.staffId, targetKind: 'event', targetId: id, payload: { kind: kind.data, sha256: gone[0]!.sha256 } })
+      await writeAudit(tx, { tenantId: await requestTenantId(db, event), action: 'asset_delete', staffId: admin.staffId, targetKind: 'event', targetId: id, payload: { kind: kind.data, sha256: gone[0]!.sha256 } })
     })
     return await loadBranding(db, id)
   }

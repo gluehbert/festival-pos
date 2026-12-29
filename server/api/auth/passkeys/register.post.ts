@@ -9,6 +9,7 @@ import { requireStaff } from '../../../lib/rbac'
 import { writeAudit } from '../../../lib/audit'
 import { RegisterPasskeySchema } from '../../../lib/contracts/passkeys'
 import { consumeChallenge, relyingParty, toPasskeyDto } from '../../../lib/passkeys'
+import { requestTenantId } from '../../../lib/tenant'
 
 // Step 2 of adding a passkey: checks the browser's answer and stores the public key.
 export default defineEventHandler(async (event) => {
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
     const { credential } = verification.registrationInfo
     const row = await db.transaction(async (tx) => {
       const created = (await tx.insert(staffPasskeys).values({
+        tenantId: await requestTenantId(db, event),
         staffId: me.staffId,
         credentialId: credential.id,
         publicKey: isoBase64URL.fromBuffer(credential.publicKey),
@@ -47,6 +49,7 @@ export default defineEventHandler(async (event) => {
         name: input.name,
       }).returning())[0]!
       await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'passkey_add',
         staffId: me.staffId,
         targetKind: 'staff',

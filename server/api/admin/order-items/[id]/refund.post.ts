@@ -2,7 +2,7 @@ import { defineEventHandler, getRouterParam, readBody, setResponseStatus } from 
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../../../../db/client'
-import { auditLog, orderItems, orders, paymentItems, payments } from '../../../../db/schema'
+import { orderItems, orders, paymentItems, payments } from '../../../../db/schema'
 import { refunds } from '../../../../db/schema-cash'
 import { AppError, sendAppError } from '../../../../lib/errors'
 import { assertCsrf } from '../../../../lib/csrf'
@@ -10,6 +10,8 @@ import { requireRole, TABLE_LEAD_ROLES } from '../../../../lib/rbac'
 import { requireActiveEvent } from '../../../../lib/active-event'
 import { requireDrawer } from '../../../../lib/cash-sessions'
 import { lineTotalCents } from '../../../../lib/line-total'
+import { writeAudit } from '../../../../lib/audit'
+import { requestTenantId, tenantOfEvent  } from '../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const RefundSchema = z.object({ reason: z.string().trim().min(3).max(200) })
@@ -46,7 +48,7 @@ export default defineEventHandler(async (event) => {
     if (!item) throw new AppError('NOT_FOUND', 404, 'Order item not found')
     if (!item.paymentId) throw new AppError('CONFLICT', 409, 'Item is not paid, void it instead')
 
-    const live = await requireActiveEvent(db)
+    const live = await requireActiveEvent(db, event)
     await requireDrawer(db, live, me.staffId, 'refund')
 
     // Hands back what was paid for the line, Pfand included.
@@ -60,9 +62,10 @@ export default defineEventHandler(async (event) => {
       if (cancelled.length === 0) throw new AppError('CONFLICT', 409, 'Item was already refunded or voided')
       const inserted = await tx
         .insert(refunds)
-        .values({ eventId: item.eventId, orderItemId: id, paymentId: item.paymentId!, staffId: me.staffId, amountCents, reason })
+        .values({ tenantId: tenantOfEvent(item.eventId), eventId: item.eventId, orderItemId: id, paymentId: item.paymentId!, staffId: me.staffId, amountCents, reason })
         .returning({ id: refunds.id })
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'refund',
         staffId: me.staffId,
         targetKind: 'order_item',

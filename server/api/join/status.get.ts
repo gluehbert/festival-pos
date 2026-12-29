@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     if (!row || !row.staff.isActive || !row.eventActive) return JoinStatusSchema.parse({ status: 'rejected', name: req.name })
 
     const s = row.staff
-    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role: s.role as StaffRole, username: s.username, sessionVersion: s.sessionVersion }))
+    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role: s.role as StaffRole, username: s.username, sessionVersion: s.sessionVersion, tenantId: s.tenantId }))
     return JoinStatusSchema.parse({ status: 'approved', name: s.username, role: s.role })
   }
   catch (err) {

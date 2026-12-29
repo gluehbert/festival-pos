@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     const guest = event.context.guest
     if (!guest) throw new AppError('UNAUTHORIZED', 401, 'Guest session required')
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     if (ev.id !== guest.eventId || !ev.waiterCallsEnabled) return null
     return TableCallSchema.parse(await loadTableCall(db, ev.id, guest.tableNo))
   }

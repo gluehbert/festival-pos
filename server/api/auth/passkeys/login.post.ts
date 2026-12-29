@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
 
     const s = found.staff
     const role = s.role as StaffRole
-    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion }))
+    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion, tenantId: s.tenantId }))
     setResponseStatus(event, 200)
     return StaffSessionSchema.parse({ staffId: s.id, username: s.username, role, theme: s.theme })
   }

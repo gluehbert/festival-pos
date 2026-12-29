@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   try {
     requireRole(event, CALL_ROLES)
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     return OpenCallsSchema.parse({ calls: ev.waiterCallsEnabled ? await loadOpenCalls(db, ev.id) : [] })
   }
   catch (err) {

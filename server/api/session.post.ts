@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
 
     // A QR code of an event that is no longer live counts as no event.
-    const live = await findActiveEvent(db)
+    const live = await findActiveEvent(db, event)
     const ev = live && (!input.eventId || input.eventId === live.id) ? live : undefined
     if (!ev) {
       throw new AppError('NOT_FOUND', 404, 'No active event')
@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
     const expiresAt = new Date(Date.now() + GUEST_SESSION_MS)
     const inserted = await db
       .insert(guestSessions)
-      .values({ eventId: ev.id, tableNo: input.tableNo, expiresAt })
+      .values({ tenantId: ev.tenantId, eventId: ev.id, tableNo: input.tableNo, expiresAt })
       .returning({ id: guestSessions.id })
 
     const sessionId = inserted[0]!.id
@@ -51,10 +51,10 @@ export default defineEventHandler(async (event) => {
     if (!ev.trialMode) {
       await db
         .insert(guestScans)
-        .values({ eventId: ev.id, tableNo: input.tableNo, count: 1 })
+        .values({ tenantId: ev.tenantId, eventId: ev.id, tableNo: input.tableNo, count: 1 })
         .onConflictDoUpdate({ target: [guestScans.eventId, guestScans.tableNo], set: { count: sql`${guestScans.count} + 1` } })
     }
-    const token = await signGuestSession({ sessionId, eventId: ev.id, tableNo: input.tableNo })
+    const token = await signGuestSession({ sessionId, eventId: ev.id, tableNo: input.tableNo, tenantId: ev.tenantId })
     setGuestCookie(event, token)
 
     return GuestSessionSchema.parse({

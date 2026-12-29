@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     const input = CreateOrderSchema.parse(body)
 
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
 
     const key = getIdempotencyKey(event)
 

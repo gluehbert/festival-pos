@@ -7,6 +7,7 @@ import { AppError, sendAppError } from '../../lib/errors'
 import { setStaffCookie, signStaffJwt, type StaffRole } from '../../lib/auth'
 import { assertLoginAllowed, clearLoginFailures, clientIp, recordLoginFailure } from '../../lib/login-throttle'
 import { StaffLoginResponseSchema, StaffLoginSchema } from '../../lib/contracts/staff'
+import { requestTenantId } from '../../lib/tenant'
 
 // bcrypt hash of a random string; compared against when the user does not exist.
 const DUMMY_HASH = '$2b$10$hhoE8rxLiVXOHANuL6E5o./FrDa3ejnXviNY50Um5MUTcrxByPoBO'
@@ -24,7 +25,7 @@ export default defineEventHandler(async (event) => {
       .select()
       .from(staff)
       // Helpers who joined by link have no PIN or password.
-      .where(and(eq(staff.username, input.username), isNull(staff.eventId)))
+      .where(and(eq(staff.tenantId, await requestTenantId(db, event)), eq(staff.username, input.username), isNull(staff.eventId)))
       .limit(1)
     const s = rows[0]
     // Admins log in with their password only: a 4-digit PIN is too weak for
@@ -49,7 +50,7 @@ export default defineEventHandler(async (event) => {
     await clearLoginFailures(db, input.username, ip)
 
     const role = s.role as StaffRole
-    const token = await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion })
+    const token = await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion, tenantId: s.tenantId })
     setStaffCookie(event, token)
 
     setResponseStatus(event, 200)

@@ -22,17 +22,17 @@ export default defineEventHandler(async (event) => {
     await ensurePreviewEvent(db)
 
     if (input.as === 'guest') {
-      const ev = await requireActiveEvent(db)
+      const ev = await requireActiveEvent(db, event)
       const tableNo = ev.tableRangeFrom
       const expiresAt = new Date(Date.now() + GUEST_SESSION_MS)
       const session = (await db.insert(guestSessions).values({ eventId: ev.id, tableNo, expiresAt }).returning({ id: guestSessions.id }))[0]!
-      setGuestCookie(event, await signGuestSession({ sessionId: session.id, eventId: ev.id, tableNo }))
+      setGuestCookie(event, await signGuestSession({ sessionId: session.id, eventId: ev.id, tableNo, tenantId: ev.tenantId }))
       return PreviewLoginResponseSchema.parse({ to: `/t/${tableNo}` })
     }
 
     const s = await previewAccount(db, input.as)
     const role = s.role as StaffRole
-    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion }))
+    setStaffCookie(event, await signStaffJwt({ staffId: s.id, role, username: s.username, sessionVersion: s.sessionVersion, tenantId: s.tenantId }))
     return PreviewLoginResponseSchema.parse({ to: HOME[role] })
   }
   catch (err) {

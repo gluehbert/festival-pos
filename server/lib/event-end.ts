@@ -60,7 +60,7 @@ export async function endEvent(db: Db, eventId: string, staffId: string): Promis
     if (ended.length === 0) throw new AppError('EVENT_NOT_ACTIVE', 409, 'Event is not live')
     const check = await loadEndCheck(tx, eventId)
     await tx.delete(paymentLocks).where(eq(paymentLocks.eventId, eventId))
-    await writeAudit(tx, { action: 'event_end', staffId, targetKind: 'event', targetId: eventId, payload: { ...check } })
+    await writeAudit(tx, { tenantId: ev.tenantId, action: 'event_end', staffId, targetKind: 'event', targetId: eventId, payload: { ...check } })
     return check
   })
 }
@@ -92,6 +92,7 @@ export async function deleteEvent(db: Db, eventId: string, staffId: string): Pro
       .returning({ id: events.id })
     if (gone.length === 0) throw new AppError('EVENT_ACTIVE', 409, 'The live event cannot be deleted')
     await writeAudit(tx, {
+      tenantId: ev.tenantId,
       action: 'event_delete',
       staffId,
       targetKind: 'event',

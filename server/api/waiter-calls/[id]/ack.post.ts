@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     const id = getRouterParam(event, 'id') ?? ''
     if (!UUID_RE.test(id)) throw new AppError('VALIDATION', 400, 'Invalid call id')
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     await acknowledgeCall(db, ev.id, id, staff.staffId)
     return OkSchema.parse({ ok: true })
   }

@@ -2,6 +2,7 @@ import { and, eq, gt, isNull, lte } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import { paymentLocks } from '../db/schema-cash'
 import { AppError, isUniqueViolation } from './errors'
+import { tenantOfEvent } from './tenant'
 
 const LOCK_TTL_SECONDS = 60
 
@@ -46,6 +47,7 @@ export async function acquirePaymentLock(db: Db, t: PaymentLockTarget): Promise<
     const inserted = await db
       .insert(paymentLocks)
       .values({
+        tenantId: tenantOfEvent(t.eventId),
         eventId: t.eventId,
         tableNo: t.tableNo,
         orderId: t.walkOrderId,

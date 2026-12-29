@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     if (!guest) throw new AppError('UNAUTHORIZED', 401, 'Guest session required')
     const input = CreateWaiterCallSchema.parse(await readBody(event))
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     if (ev.id !== guest.eventId) throw new AppError('NOT_FOUND', 404, 'Active event not found')
     requireWaiterCalls(ev)
     // An ended session (12 h, end of shift) calls no more than it orders.

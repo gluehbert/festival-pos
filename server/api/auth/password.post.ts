@@ -2,7 +2,7 @@ import { defineEventHandler, readBody } from 'h3'
 import bcrypt from 'bcryptjs'
 import { eq, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client'
-import { auditLog, staff } from '../../db/schema'
+import { staff } from '../../db/schema'
 import { AppError, sendAppError } from '../../lib/errors'
 import { assertCsrf } from '../../lib/csrf'
 import { requireRole } from '../../lib/rbac'
@@ -10,6 +10,8 @@ import { BCRYPT_COST } from '../../lib/staff-admin'
 import { setStaffCookie, signStaffJwt, type StaffRole } from '../../lib/auth'
 import { assertLoginAllowed, clearLoginFailures, clientIp, recordLoginFailure } from '../../lib/login-throttle'
 import { ChangePasswordSchema, OkSchema } from '../../lib/contracts/staff'
+import { writeAudit } from '../../lib/audit'
+import { requestTenantId } from '../../lib/tenant'
 
 // "Mein Konto": an admin changes their own password. Service, kitchen and bar
 // staff join an event by link and have no password to change. Wrong attempts
@@ -39,7 +41,8 @@ export default defineEventHandler(async (event) => {
         .set({ passwordHash, sessionVersion: sql`${staff.sessionVersion} + 1` })
         .where(eq(staff.id, me.staffId))
         .returning())[0]!
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'staff_update',
         staffId: me.staffId,
         targetKind: 'staff',
@@ -54,6 +57,7 @@ export default defineEventHandler(async (event) => {
       role: updated.role as StaffRole,
       username: updated.username,
       sessionVersion: updated.sessionVersion,
+      tenantId: updated.tenantId,
     }))
     return OkSchema.parse({ ok: true })
   }

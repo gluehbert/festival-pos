@@ -9,6 +9,7 @@ import { MAX_IMPORT_BYTES, readMenuFile } from '../../../../../lib/menu-excel'
 import type { MenuImportResult, MenuImportRow } from '../../../../../lib/contracts/admin'
 import { eventIdParam, loadEvent } from '../../../../../lib/events'
 import { writeAudit } from '../../../../../lib/audit'
+import { requestTenantId } from '../../../../../lib/tenant'
 
 // POST multipart `file` (.xlsx or .csv). `?dryRun=1` only previews. Items are
 // matched by Name (DE) within the event: existing ones are updated,
@@ -88,7 +89,7 @@ export default defineEventHandler(async (event): Promise<MenuImportResult | unde
           archivedAt: null,
         }
         if (current) await tx.update(menuItems).set(values).where(eq(menuItems.id, current.id))
-        else await tx.insert(menuItems).values({ ...values, eventId: ev.id, sortOrder: it.sortOrder ?? 0 })
+        else await tx.insert(menuItems).values({ ...values, tenantId: ev.tenantId, eventId: ev.id, sortOrder: it.sortOrder ?? 0 })
       }
       if (toArchive.length > 0) {
         await tx.update(menuItems)
@@ -96,6 +97,7 @@ export default defineEventHandler(async (event): Promise<MenuImportResult | unde
           .where(inArray(menuItems.id, toArchive.map((m) => m.id)))
       }
       await writeAudit(tx, {
+        tenantId: await requestTenantId(db, event),
         action: 'menu_import',
         staffId: admin.staffId,
         targetKind: 'event',

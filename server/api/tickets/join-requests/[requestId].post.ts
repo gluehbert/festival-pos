@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     if (!UUID_RE.test(requestId)) throw new AppError('VALIDATION', 400, 'Invalid request id')
     const input = JoinDecisionSchema.parse(await readBody(event))
     const db = getDb()
-    const ev = await requireActiveEvent(db)
+    const ev = await requireActiveEvent(db, event)
     await decideJoin(db, ev, requestId, input, me.staffId, me.role !== 'admin')
     return { ok: true as const }
   }

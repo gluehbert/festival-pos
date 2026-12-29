@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     const owner = await removePasskey(getDb(), { passkeyId, ownerId: staffId, actorId: admin.staffId, revokeSessions: true })
     // The admin removing their own passkey stays logged in on this device.
     if (staffId === admin.staffId) {
-      setStaffCookie(event, await signStaffJwt({ staffId, role: owner.role as StaffRole, username: owner.username, sessionVersion: owner.sessionVersion }))
+      setStaffCookie(event, await signStaffJwt({ staffId, role: owner.role as StaffRole, username: owner.username, sessionVersion: owner.sessionVersion, tenantId: owner.tenantId }))
     }
     return OkSchema.parse({ ok: true })
   }

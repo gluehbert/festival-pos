@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type { Db } from '../db/client'
-import { auditLog, events, staff, type Event } from '../db/schema'
+import { events, staff, type Event } from '../db/schema'
 import { staffJoinRequests } from '../db/schema-auth'
 import { AppError } from './errors'
 import type { JoinDecision, JoinOverview } from './contracts/join'
+import { writeAudit } from './audit'
 
 // Join by link: one code per event, helpers type their name and wait until an
 // admin or the shift lead lets them in. Anyone may know the code; nobody gets
@@ -37,7 +38,7 @@ export async function requestToJoin(db: Db, ev: Event, name: string, tokenHash: 
   if (waiting.length >= MAX_PENDING) throw new AppError('RATE_LIMITED', 429, 'Too many people waiting')
   const known = (await db.select({ id: staff.id }).from(staff)
     .where(and(eq(staff.eventId, ev.id), sameName(staff.username, name))).limit(1))[0]
-  await db.insert(staffJoinRequests).values({ eventId: ev.id, name, tokenHash, staffId: known?.id ?? null })
+  await db.insert(staffJoinRequests).values({ tenantId: ev.tenantId, eventId: ev.id, name, tokenHash, staffId: known?.id ?? null })
 }
 
 export async function joinRequestByToken(db: Db, tokenHash: string) {
@@ -102,10 +103,11 @@ export async function decideJoin(db: Db, ev: Event, requestId: string, input: Jo
       }
       else {
         staffId = (await tx.insert(staff)
-          .values({ username: req.name, role: input.role, eventId: ev.id })
+          .values({ tenantId: ev.tenantId, username: req.name, role: input.role, eventId: ev.id })
           .returning({ id: staff.id }))[0]!.id
       }
-      await tx.insert(auditLog).values({
+      await writeAudit(tx, {
+        tenantId: ev.tenantId,
         action: known ? 'staff_update' : 'staff_create',
         staffId: adminId,
         targetKind: 'staff',
