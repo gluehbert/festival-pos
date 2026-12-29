@@ -5,6 +5,7 @@ import { useAdminStore } from '~/stores/admin'
 import { downloadReportCsv } from '~/utils/download-report'
 import { ReportTypeEnum } from '~/../server/lib/contracts/reports'
 import type { EventDto } from '~/../server/lib/contracts/admin'
+import { apiError } from '~/utils/api-error'
 
 const props = defineProps<{ event: EventDto }>()
 const emit = defineEmits<{ (e: 'failed', text: string): void; (e: 'deleted'): void }>()
@@ -51,8 +52,9 @@ async function remove() {
     open.value = false
     emit('deleted')
   }
-  catch {
-    emit('failed', t('admin.toast.actionFailed'))
+  catch (e) {
+    const locked = apiError(e).code === 'RETENTION_LOCK'
+    emit('failed', t(locked ? 'admin.delete.retentionLock' : 'admin.toast.actionFailed'))
   }
   finally {
     busy.value = false

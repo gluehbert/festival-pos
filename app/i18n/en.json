@@ -1190,7 +1190,8 @@
       "warning": "Orders, payments, cash counts and helper accounts of this event will be deleted permanently. Clarify retention periods first.",
       "typeName": "Type the event name to confirm: {name}",
       "confirm": "Delete permanently",
-      "done": "Event deleted."
+      "done": "Event deleted.",
+      "retentionLock": "This event has payments. Restaurants must keep cash records for the retention period, so it cannot be deleted."
     },
     "guestLimits": {
       "title": "Guest order limits",
