@@ -595,6 +595,7 @@
         "bar": "Bar",
         "cafe": "Cake & coffee",
         "admin": "Admin",
+        "platform": "Platform (tenants)",
         "guest": "Guest"
       },
       "failed": "Sign-in failed: {reason}"
