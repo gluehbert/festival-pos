@@ -1549,6 +1549,7 @@
     "send": "Send",
     "thanks": "Thank you, your message has arrived.",
     "failed": "Could not send. Check the connection and try again.",
-    "tooMany": "You have sent a lot this hour. Please try again later."
+    "tooMany": "You have sent a lot this hour. Please try again later.",
+    "report": "Report problem"
   }
 }

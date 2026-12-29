@@ -1549,6 +1549,7 @@
     "send": "Senden",
     "thanks": "Danke, deine Nachricht ist angekommen.",
     "failed": "Senden hat nicht geklappt. Prüf die Verbindung und versuch es noch einmal.",
-    "tooMany": "Du hast in dieser Stunde schon viel geschickt. Bitte später noch einmal."
+    "tooMany": "Du hast in dieser Stunde schon viel geschickt. Bitte später noch einmal.",
+    "report": "Problem melden"
   }
 }

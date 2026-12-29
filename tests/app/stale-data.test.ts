@@ -7,6 +7,7 @@ import { createIncreaseTracker, createLaneFillTracker, createSeenTracker } from 
 import StaleBanner from '~/components/common/StaleBanner.vue'
 import { syncErrorKind } from '~/utils/sync-error'
 import { apiFailure } from './setup/api-error'
+import { useFeedback } from '~/composables/useFeedback'
 
 const fetchMock = vi.fn()
 
@@ -123,6 +124,25 @@ describe('StaleBanner', () => {
     expect(w.text()).toContain('common.stale.schema')
     expect(w.text()).toContain('common.stale.lastSync')
     expect(w.text()).not.toContain('common.stale.since')
+  })
+
+  it('offers to report a server or version error, with its code', async () => {
+    const w = mount(StaleBanner, { props: { failed: true, since: null, error: apiFailure(500, 'SCHEMA_MISMATCH') } })
+    await w.get('[data-test="stale-report"]').trigger('click')
+    expect(useFeedback().open.value).toBe(true)
+    expect(useFeedback().errorCode.value).toBe('SCHEMA_MISMATCH')
+    useFeedback().hide()
+    // A gateway error carries no app payload: the status stands in.
+    const gateway = Object.assign(new Error('bad gateway'), { statusCode: 502, status: 502 })
+    await mount(StaleBanner, { props: { failed: true, since: null, error: gateway } }).get('[data-test="stale-report"]').trigger('click')
+    expect(useFeedback().errorCode.value).toBe('HTTP_502')
+    useFeedback().hide()
+  })
+
+  it('offers no report without a connection or without an event', () => {
+    expect(mount(StaleBanner, { props: { failed: true, since: null } }).find('[data-test="stale-report"]').exists()).toBe(false)
+    const noEvent = mount(StaleBanner, { props: { failed: true, since: null, error: apiFailure(404, 'NOT_FOUND') } })
+    expect(noEvent.find('[data-test="stale-report"]').exists()).toBe(false)
   })
 })
 
