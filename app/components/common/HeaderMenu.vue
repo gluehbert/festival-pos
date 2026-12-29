@@ -8,6 +8,7 @@ import LocaleSwitcher from '~/components/common/LocaleSwitcher.vue'
 import { DEVICE_MODES, useDeviceMode } from '~/composables/useDeviceMode'
 import { useWelcome } from '~/composables/useWelcome'
 import { useBranding } from '~/composables/useBranding'
+import { useFeedback } from '~/composables/useFeedback'
 
 // One menu instead of a row of links: signed-in staff find their account
 // (password, passkeys), the other areas (by role), cash, language, colours
@@ -46,6 +47,13 @@ async function openGuide(close: () => void) {
   close()
   welcome.show()
   await navigateTo('/staff')
+}
+
+// Every helper can tell the admin what gets in the way or helps.
+const feedback = useFeedback()
+function openFeedback(close: () => void) {
+  close()
+  feedback.show()
 }
 
 async function logout(close: () => void) {
@@ -115,6 +123,15 @@ async function logout(close: () => void) {
             >
               <UIcon name="i-lucide-circle-help" class="size-4" aria-hidden="true" />
               {{ $t('staff.welcome.help') }}
+            </button>
+            <button
+              type="button"
+              class="flex min-h-[44px] items-center gap-2 rounded px-2 text-left text-slate-700 hover:bg-slate-100"
+              data-test="menu-feedback"
+              @click="openFeedback(close)"
+            >
+              <UIcon name="i-lucide-message-square-text" class="size-4" aria-hidden="true" />
+              {{ $t('feedback.menu') }}
             </button>
           </nav>
           <hr class="border-slate-200">

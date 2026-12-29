@@ -628,7 +628,8 @@
     "loading": "Lade …",
     "nav": {
       "events": "Events",
-      "staff": "Mitarbeitende"
+      "staff": "Mitarbeitende",
+      "feedback": "Feedback"
     },
     "events": {
       "title": "Events",
@@ -1353,6 +1354,26 @@
       "undelivered": "Fertig, nicht gebracht",
       "waiting": "Helfer warten",
       "setup": "Einrichtung"
+    },
+    "feedback": {
+      "title": "Feedback zur App",
+      "intro": "Probleme, Ideen und Lob von Helfern. Hake eine Nachricht ab, sobald sie erledigt ist.",
+      "filter": "Anzeigen",
+      "filters": {
+        "open": "Offen ({n})",
+        "done": "Erledigt",
+        "all": "Alle"
+      },
+      "empty": "Hier ist nichts.",
+      "failed": "Feedback konnte nicht geladen oder gespeichert werden. Lade die Seite neu.",
+      "deleted": "gelöschtes Konto",
+      "devices": {
+        "phone": "Handy",
+        "tablet": "Tablet",
+        "desktop": "Computer"
+      },
+      "markDone": "Erledigt",
+      "reopen": "Wieder öffnen"
     }
   },
   "errors": {},
@@ -1511,5 +1532,23 @@
     "depositIncluded": "davon Pfand",
     "servedBy": "Bedienung: {name}",
     "noTaxReceipt": "Kein steuerlicher Beleg – Quittung für den Gast"
+  },
+  "feedback": {
+    "menu": "Feedback zur App",
+    "title": "Feedback zur App",
+    "intro": "Etwas klappt nicht, du hast eine Idee oder etwas gefällt dir? Der Admin liest jede Nachricht.",
+    "kindLabel": "Worum geht es?",
+    "kinds": {
+      "problem": "Problem",
+      "idea": "Idee",
+      "praise": "Lob"
+    },
+    "messageLabel": "Was ist passiert, oder was würde helfen?",
+    "context": "Die App hängt Seite, Version und Geräteart an. Bitte keine Namen von Gästen.",
+    "errorCode": "Fehlercode {code}",
+    "send": "Senden",
+    "thanks": "Danke, deine Nachricht ist angekommen.",
+    "failed": "Senden hat nicht geklappt. Prüf die Verbindung und versuch es noch einmal.",
+    "tooMany": "Du hast in dieser Stunde schon viel geschickt. Bitte später noch einmal."
   }
 }

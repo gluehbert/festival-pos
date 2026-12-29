@@ -4,6 +4,7 @@
 const links = [
   { to: '/admin/events', key: 'admin.nav.events' },
   { to: '/admin/staff', key: 'admin.nav.staff' },
+  { to: '/admin/feedback', key: 'admin.nav.feedback' },
 ] as const
 </script>
 

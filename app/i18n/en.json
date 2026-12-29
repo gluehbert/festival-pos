@@ -628,7 +628,8 @@
     "loading": "Loading …",
     "nav": {
       "events": "Events",
-      "staff": "Staff"
+      "staff": "Staff",
+      "feedback": "Feedback"
     },
     "events": {
       "title": "Events",
@@ -1353,6 +1354,26 @@
       "undelivered": "Ready, not brought",
       "waiting": "Helpers waiting",
       "setup": "Setup"
+    },
+    "feedback": {
+      "title": "Feedback on the app",
+      "intro": "Problems, ideas and praise from helpers. Tick a message off once it is handled.",
+      "filter": "Show",
+      "filters": {
+        "open": "Open ({n})",
+        "done": "Done",
+        "all": "All"
+      },
+      "empty": "Nothing here.",
+      "failed": "Could not load or save the feedback. Reload the page.",
+      "deleted": "deleted account",
+      "devices": {
+        "phone": "phone",
+        "tablet": "tablet",
+        "desktop": "computer"
+      },
+      "markDone": "Done",
+      "reopen": "Open again"
     }
   },
   "errors": {},
@@ -1511,5 +1532,23 @@
     "depositIncluded": "of which deposit",
     "servedBy": "Served by: {name}",
     "noTaxReceipt": "Not a tax receipt – for the guest's records"
+  },
+  "feedback": {
+    "menu": "Feedback on the app",
+    "title": "Feedback on the app",
+    "intro": "Something not working, an idea, or something you like? The admin reads every message.",
+    "kindLabel": "What is it?",
+    "kinds": {
+      "problem": "Problem",
+      "idea": "Idea",
+      "praise": "Praise"
+    },
+    "messageLabel": "What happened, or what would help?",
+    "context": "The app adds the page, version and device type. Please no guest names.",
+    "errorCode": "Error code {code}",
+    "send": "Send",
+    "thanks": "Thank you, your message has arrived.",
+    "failed": "Could not send. Check the connection and try again.",
+    "tooMany": "You have sent a lot this hour. Please try again later."
   }
 }
