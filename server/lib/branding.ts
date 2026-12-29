@@ -72,6 +72,7 @@ export async function loadBranding(db: Db, eventId: string): Promise<Branding> {
     waiterCallsEnabled: ev.waiterCallsEnabled,
     foodPrepayEnabled: ev.foodPrepayEnabled,
     cashDrawerEnabled: ev.cashDrawerEnabled,
+    guestFeedbackEnabled: ev.guestFeedbackEnabled,
     hasImprint: !!ev.imprintText,
     hasPrivacy: !!ev.privacyText,
   })

@@ -26,6 +26,7 @@ export const UpdateBrandingSchema = z.object({
   waiterCallsEnabled: z.boolean().optional(),
   foodPrepayEnabled: z.boolean().optional(),
   cashDrawerEnabled: z.boolean().optional(),
+  guestFeedbackEnabled: z.boolean().optional(),
   // After the Kaffeeklatsch: coffee and cake go to the kitchen (also from the cafe screen).
   cafeClosed: z.boolean().optional(),
   // Unpaid cents one guest phone may have per station; null = no limit.
@@ -57,6 +58,7 @@ export const BrandingSchema = z.object({
   waiterCallsEnabled: z.boolean(),
   foodPrepayEnabled: z.boolean(),
   cashDrawerEnabled: z.boolean(),
+  guestFeedbackEnabled: z.boolean(),
   // Footer links on the guest pages; the texts come from /api/event/legal.
   hasImprint: z.boolean(),
   hasPrivacy: z.boolean(),
@@ -89,6 +91,7 @@ export const EMPTY_BRANDING: Branding = {
   waiterCallsEnabled: false,
   foodPrepayEnabled: false,
   cashDrawerEnabled: false,
+  guestFeedbackEnabled: false,
   hasImprint: false,
   hasPrivacy: false,
 }

@@ -43,3 +43,32 @@ export type AppFeedbackList = z.infer<typeof AppFeedbackListSchema>
 
 // Admin: POST /api/admin/feedback/:id/done — done, or open again.
 export const SetFeedbackDoneSchema = z.object({ done: z.boolean() })
+
+// "Wie war's?" from guests (lib/guest-feedback.ts): 1 bad, 2 okay, 3 good.
+export const GuestRatingSchema = z.union([z.literal(1), z.literal(2), z.literal(3)])
+export type GuestRating = z.infer<typeof GuestRatingSchema>
+export const GUEST_COMMENT_MAX_CHARS = 300
+
+// Guest: PUT /api/feedback/guest — the rating first, a sentence later if
+// they like; leaving out the comment keeps the one given before.
+export const PutGuestFeedbackSchema = z.object({
+  rating: GuestRatingSchema,
+  comment: z.string().trim().max(GUEST_COMMENT_MAX_CHARS).transform((v) => (v === '' ? null : v)).nullable().optional(),
+})
+export const GuestFeedbackSchema = z.object({ rating: GuestRatingSchema, comment: z.string().nullable() })
+export type GuestFeedback = z.infer<typeof GuestFeedbackSchema>
+
+// Admin: GET /api/admin/events/:id/guest-feedback (rehearsal ratings left out).
+const RatingCountsSchema = z.object({ bad: z.number().int(), okay: z.number().int(), good: z.number().int() })
+export const GuestFeedbackReportSchema = z.object({
+  total: RatingCountsSchema,
+  // Local hour Europe/Berlin, "2026-07-04T18:00", like the other reports.
+  perHour: z.array(RatingCountsSchema.extend({ hour: z.string() })),
+  comments: z.array(z.object({
+    createdAt: z.string().datetime(),
+    tableNo: z.number().int(),
+    rating: GuestRatingSchema,
+    comment: z.string(),
+  })),
+})
+export type GuestFeedbackReport = z.infer<typeof GuestFeedbackReportSchema>

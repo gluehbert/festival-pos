@@ -13,6 +13,7 @@ import OrderConfirmation from '~/components/guest/OrderConfirmation.vue'
 import EventInfo from '~/components/guest/EventInfo.vue'
 import OrderStatus from '~/components/guest/OrderStatus.vue'
 import CallWaiter from '~/components/guest/CallWaiter.vue'
+import GuestFeedbackCard from '~/components/guest/GuestFeedbackCard.vue'
 import { useBranding } from '~/composables/useBranding'
 import { useFormat } from '~/composables/useFormat'
 import { newIdempotencyKey } from '~/utils/idempotency'
@@ -181,6 +182,11 @@ watch(() => menu.items, (items) => {
     <EventInfo :branding="branding" />
 
     <CallWaiter v-if="branding.waiterCallsEnabled && guest.session.value" />
+    <!-- Paid: the evening is over for this table, time to ask how it was. -->
+    <GuestFeedbackCard
+      v-if="branding.guestFeedbackEnabled && guest.session.value && polling.data.value?.ticketStatus === 'paid'"
+      :session-id="guest.session.value.sessionId"
+    />
 
     <!-- Right after ordering the guest sees what happens with it, opened. -->
     <section v-if="lastOrder" aria-live="polite">

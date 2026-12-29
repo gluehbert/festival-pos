@@ -27,13 +27,13 @@ export const events = pgTable(
     foodPrepayEnabled: boolean('food_prepay_enabled').notNull().default(false), // kitchen gets food only once paid (lib/food-prepay.ts)
     cashDrawerEnabled: boolean('cash_drawer_enabled').notNull().default(false), // each cashier counts a float in and out (schema-cash.ts)
     cafeClosed: boolean('cafe_closed').notNull().default(false), // cafe counter closed: coffee and cake go to the kitchen (lib/cafe-routing.ts)
+    guestFeedbackEnabled: boolean('guest_feedback_enabled').notNull().default(false), // guests rate the evening after paying (lib/guest-feedback.ts)
     // Legal pages for guests (Impressum, Datenschutz), plain text per event.
     imprintText: text('imprint_text'),
     privacyText: text('privacy_text'),
     // Join link for helpers (/staff/join/<code>): name in, wait for an admin. Null until one is created.
     joinCode: varchar('join_code', { length: 32 }).unique(),
-    // Most one guest phone may have ordered and not paid yet, per station (bar = drinks,
-    // kitchen = food), so a passer-by cannot load a table with orders. NULL = no limit.
+    // Unpaid cents per guest phone and station (bar = drinks, kitchen = food), so a passer-by cannot load a table. NULL = no limit.
     guestOpenLimitBarCents: integer('guest_open_limit_bar_cents').default(5000),
     guestOpenLimitKitchenCents: integer('guest_open_limit_kitchen_cents').default(8000),
   },

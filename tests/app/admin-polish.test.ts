@@ -42,8 +42,8 @@ describe('admin texts for once-a-year use', () => {
   it('each feature says one sentence; the details wait behind "More"', () => {
     const w = mount(EventFeaturesPanel, { props: { event: ev() } })
     const details = w.findAll('details')
-    // Deposit, waiter calls, food prepay, cafe closed and buzzers; staff meals needs none.
-    expect(details).toHaveLength(6)
+    // Deposit, waiter calls, food prepay, cash drawer, guest ratings, cafe closed and buzzers; staff meals needs none.
+    expect(details).toHaveLength(7)
     expect(details[0]!.text()).toContain('admin.features.depositEnabled.more')
     expect(w.text()).not.toContain('admin.features.staffMealsEnabled.more')
   })

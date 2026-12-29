@@ -4,6 +4,7 @@ import type { Db } from '../db/client'
 import { auditLog, events, orders, payments, type Event } from '../db/schema'
 import { depositReturns } from '../db/schema-cash'
 import { tableAssignments, tableChecks } from '../db/schema-service'
+import { guestFeedback } from '../db/schema-feedback'
 import { AppError } from './errors'
 import { EventSchema, type EventDto } from './contracts/admin'
 
@@ -49,6 +50,7 @@ export function toEventDto(row: Event, trialOrders: number): EventDto {
     waiterCallsEnabled: row.waiterCallsEnabled,
     foodPrepayEnabled: row.foodPrepayEnabled,
     cashDrawerEnabled: row.cashDrawerEnabled,
+    guestFeedbackEnabled: row.guestFeedbackEnabled,
     cafeClosed: row.cafeClosed,
     guestOpenLimitBarCents: row.guestOpenLimitBarCents,
     guestOpenLimitKitchenCents: row.guestOpenLimitKitchenCents,
@@ -90,6 +92,7 @@ export async function deleteTrialData(db: Db, eventId: string, staffId: string):
       .where(and(eq(orders.eventId, eventId), eq(orders.isTrial, true)))
       .returning({ id: orders.id })
     await tx.delete(depositReturns).where(and(eq(depositReturns.eventId, eventId), eq(depositReturns.isTrial, true)))
+    await tx.delete(guestFeedback).where(and(eq(guestFeedback.eventId, eventId), eq(guestFeedback.isTrial, true)))
     const result = { orders: deletedOrders.length, payments: deletedPayments.length }
     await tx.insert(auditLog).values({
       action: 'event_trial_data_delete',
