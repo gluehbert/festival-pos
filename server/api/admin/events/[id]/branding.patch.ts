@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
         // Long texts (programme, legal pages) only by field name.
         const short = ['name', 'accentColor', 'startsOn', 'endsOn', 'depositEnabled', 'staffMealsEnabled', 'waiterCallsEnabled', 'foodPrepayEnabled', 'cashDrawerEnabled', 'cafeClosed', 'guestOpenLimitBarCents', 'guestOpenLimitKitchenCents'] as const
         await writeAudit(tx, {
-        tenantId: await requestTenantId(db, event),
+          tenantId: await requestTenantId(db, event),
           action: 'event_update',
           staffId: admin.staffId,
           targetKind: 'event',

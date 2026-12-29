@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
       await db.transaction(async (tx) => {
         await tx.update(events).set({ cafeClosed: input.closed }).where(eq(events.id, ev.id))
         await writeAudit(tx, {
-        tenantId: await requestTenantId(db, event),
+          tenantId: await requestTenantId(db, event),
           action: 'event_update',
           staffId: staff.staffId,
           targetKind: 'event',

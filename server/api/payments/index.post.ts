@@ -147,7 +147,7 @@ export default defineEventHandler(async (event) => {
           .insert(paymentItems)
           .values(paidIds.map((id) => ({ tenantId: ev.tenantId, paymentId: pid, orderItemId: id })))
         await writeAudit(tx, {
-        tenantId: await requestTenantId(db, event),
+          tenantId: await requestTenantId(db, event),
           action: 'payment',
           staffId: staff.staffId,
           targetKind: 'payment',

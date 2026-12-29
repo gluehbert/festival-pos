@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
           .values({ tenantId: ev.tenantId, eventId: ev.id, staffId: me.staffId, openingCents: input.openingCents })
           .returning()
         await writeAudit(tx, {
-        tenantId: await requestTenantId(db, event),
+          tenantId: await requestTenantId(db, event),
           action: 'cash_open',
           staffId: me.staffId,
           targetKind: 'cash_session',
