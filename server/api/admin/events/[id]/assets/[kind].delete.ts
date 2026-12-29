@@ -8,7 +8,7 @@ import { requireRole } from '../../../../../lib/rbac'
 import { loadBranding } from '../../../../../lib/branding'
 import { AssetKindEnum } from '../../../../../lib/contracts/branding'
 import { writeAudit } from '../../../../../lib/audit'
-import { requestTenantId } from '../../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     const kind = AssetKindEnum.safeParse(getRouterParam(event, 'kind'))
     if (!UUID_RE.test(id) || !kind.success) throw new AppError('VALIDATION', 400, 'Invalid event or asset')
     const db = getDb()
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const gone = await tx
         .delete(eventAssets)
         .where(and(eq(eventAssets.eventId, id), eq(eventAssets.kind, kind.data)))

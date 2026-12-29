@@ -8,7 +8,7 @@ import { requireRole } from '../../../lib/rbac'
 import { PriceRulePatchSchema, PriceRuleSchema } from '../../../lib/contracts/pricing'
 import { assertRuleTargets, ruleValues, toPriceRuleDto } from '../../../lib/price-rules'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
     if (!current) throw new AppError('NOT_FOUND', 404, 'Price rule not found')
     if ('menuItemIds' in values) await assertRuleTargets(db, current.eventId, values.menuItemIds)
 
-    const row = await db.transaction(async (tx) => {
+    const row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const updated = (await tx.update(priceRules).set({ ...values, updatedAt: new Date() }).where(eq(priceRules.id, id)).returning())[0]!
       await writeAudit(tx, {
         tenantId: await requestTenantId(db, event),

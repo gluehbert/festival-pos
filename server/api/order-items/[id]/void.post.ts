@@ -9,7 +9,7 @@ import { requireActiveEvent } from '../../../lib/active-event'
 import { OkSchema, VoidItemSchema } from '../../../lib/contracts/staff'
 import { returnStock } from '../../../lib/stock'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // Waiters may only void what kitchen/bar has not finished yet. Finished or
@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
       throw new AppError('VOID_ADMIN_ONLY', 403, 'Finished or served items can only be voided by the shift lead or an admin')
     }
 
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const updated = await tx
         .update(orderItems)
         .set({

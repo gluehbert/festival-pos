@@ -19,7 +19,7 @@ import { answerTableCalls } from '../../lib/waiter-calls'
 import { requireDrawer } from '../../lib/cash-sessions'
 import { requireActiveEvent } from '../../lib/active-event'
 import { writeAudit } from '../../lib/audit'
-import { requestTenantId } from '../../lib/tenant'
+import { inTenant, requestTenantId } from '../../lib/tenant'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -134,7 +134,7 @@ export default defineEventHandler(async (event) => {
 
     let paymentId: string
     try {
-      paymentId = await db.transaction(async (tx) => {
+      paymentId = await inTenant(db, await requestTenantId(db, event), async (tx) => {
         // Re-check state inside the transaction: a concurrent payment or void
         // may have changed the items since the read above.
         const paidIds = await settleLines(tx, lines)

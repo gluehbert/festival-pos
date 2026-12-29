@@ -323,6 +323,13 @@
       "when": 1798502865242,
       "tag": "0045_platform_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798503545602,
+      "tag": "0046_tenant_rls",
+      "breakpoints": true
     }
   ]
 }

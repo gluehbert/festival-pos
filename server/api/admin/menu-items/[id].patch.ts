@@ -8,7 +8,7 @@ import { requireRole } from '../../../lib/rbac'
 import { AdminMenuItemSchema, UpdateMenuItemSchema } from '../../../lib/contracts/admin'
 import { toAdminMenuItem } from '../../../lib/menu-dto'
 import { diffFields, writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
     const changes = diffFields(existing, updates as Partial<typeof existing>)
     const r = Object.keys(changes).length === 0
       ? existing
-      : await db.transaction(async (tx) => {
+      : await inTenant(db, await requestTenantId(db, event), async (tx) => {
           const row = (await tx.update(menuItems).set(updates).where(eq(menuItems.id, id)).returning())[0]!
           await writeAudit(tx, { tenantId: await requestTenantId(db, event), action: 'menu_item_update', staffId: admin.staffId, targetKind: 'menu_item', targetId: id, payload: { eventId: existing.eventId, changes } })
           return row

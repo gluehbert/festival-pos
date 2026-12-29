@@ -10,7 +10,7 @@ import { AdminMenuItemSchema, AvailabilityPatchSchema } from '../../../lib/contr
 import { toAdminMenuItem } from '../../../lib/menu-dto'
 import { servedStations } from '../../../lib/cafe-routing'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
       throw new AppError('CONFLICT', 409, 'Stock is 0, raise the stock first')
     }
 
-    const updated = await db.transaction(async (tx) => {
+    const updated = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const rows = await tx
         .update(menuItems)
         .set({ isAvailable: input.isAvailable })

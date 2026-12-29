@@ -8,7 +8,7 @@ import { AdminMenuItemSchema, CreateMenuItemSchema } from '../../../../../lib/co
 import { eventIdParam, loadEvent } from '../../../../../lib/events'
 import { toAdminMenuItem } from '../../../../../lib/menu-dto'
 import { writeAudit } from '../../../../../lib/audit'
-import { requestTenantId } from '../../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../../lib/tenant'
 
 
 export default defineEventHandler(async (event) => {
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     const db = getDb()
     const ev = await loadEvent(db, eventIdParam(event))
 
-    const r = await db.transaction(async (tx) => {
+    const r = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const row = (await tx
         .insert(menuItems)
         .values({

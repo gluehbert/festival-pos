@@ -9,7 +9,7 @@ import { eventIdParam, loadEvent } from '../../../../lib/events'
 import { loadStationBuzzers } from '../../../../lib/production-lanes'
 import { SetStationBuzzersSchema } from '../../../../lib/contracts/production'
 import { writeAudit } from '../../../../lib/audit'
-import { requestTenantId, tenantOfEvent } from '../../../../lib/tenant'
+import { inTenant, requestTenantId, tenantOfEvent } from '../../../../lib/tenant'
 
 // Replaces a station's buzzers with the given keys (and colours): lane 1 is
 // the first key.
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
     const { station, keys, colors } = SetStationBuzzersSchema.parse(await readBody(event))
     const db = getDb()
     await loadEvent(db, id)
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       await tx.delete(stationBuzzers).where(and(eq(stationBuzzers.eventId, id), eq(stationBuzzers.station, station)))
       if (keys.length > 0) {
         await tx.insert(stationBuzzers).values(keys.map((key, i) => ({ tenantId: tenantOfEvent(id), eventId: id, station, lane: i + 1, key, color: colors?.[i] ?? null })))

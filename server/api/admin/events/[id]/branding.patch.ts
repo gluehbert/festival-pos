@@ -9,7 +9,7 @@ import { loadBranding } from '../../../../lib/branding'
 import { UpdateBrandingSchema } from '../../../../lib/contracts/branding'
 import { datesInOrder } from '../../../../lib/contracts/admin'
 import { writeAudit } from '../../../../lib/audit'
-import { requestTenantId } from '../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       if (!datesInOrder(dates)) throw new AppError('VALIDATION', 400, 'Das Enddatum liegt vor dem Startdatum')
     }
     if (Object.keys(patch).length > 0) {
-      await db.transaction(async (tx) => {
+      await inTenant(db, await requestTenantId(db, event), async (tx) => {
         const updated = await tx.update(events).set(patch).where(eq(events.id, id)).returning({ id: events.id })
         if (updated.length === 0) throw new AppError('NOT_FOUND', 404, 'Event not found')
         // Long texts (programme, legal pages) only by field name.

@@ -7,7 +7,7 @@ import { tableAssignments, tableChecks } from '../db/schema-service'
 import { AppError } from './errors'
 import { EventSchema, type EventDto } from './contracts/admin'
 import { writeAudit } from './audit'
-import { tenantOfEvent } from './tenant'
+import { inTenant, tenantOfEvent } from './tenant'
 
 function toIso(d: Date | string | null): string | null {
   if (d === null) return null
@@ -82,7 +82,7 @@ export async function loadEventDto(db: Db, id: string): Promise<EventDto> {
 // them cascades to payment_items and refunds, deleting the orders cascades to
 // their items and payment locks.
 export async function deleteTrialData(db: Db, eventId: string, staffId: string): Promise<{ orders: number; payments: number }> {
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     const deletedPayments = await tx
       .delete(payments)
       .where(and(eq(payments.eventId, eventId), eq(payments.isTrial, true)))

@@ -4,7 +4,7 @@ import { guestSessions } from '../db/schema'
 import type { GuestJwtPayload } from './auth'
 import { writeAudit } from './audit'
 import { AppError } from './errors'
-import { tenantOfEvent } from './tenant'
+import { inTenant, tenantOfEvent } from './tenant'
 
 // The cookie alone is not enough: the session row must still be running.
 // It ends after GUEST_SESSION_MS or when the shift lead ends the shift.
@@ -20,7 +20,7 @@ export async function assertLiveGuestSession(db: Db, guest: GuestJwtPayload): Pr
 // "Shift over": every guest phone of the event has to scan the table QR code
 // again before it can order. Orders and bills stay as they are.
 export async function endGuestSessions(db: Db, eventId: string, staffId: string): Promise<number> {
-  return await db.transaction(async (tx) => {
+  return await inTenant(db, tenantOfEvent(eventId), async (tx) => {
     const ended = await tx
       .update(guestSessions)
       .set({ expiresAt: new Date() })

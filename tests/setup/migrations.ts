@@ -12,3 +12,13 @@ export function readAllMigrationsSql(): string {
     .map((e) => readFileSync(resolve(dir, `${e.tag}.sql`), 'utf8'))
     .join('\n--> statement-breakpoint\n')
 }
+
+// The migrations as statements pg-mem can run. pg-mem parses no row level
+// security; test:pg covers it (tests/pg/tenant-rls.test.ts).
+export function pgMemStatements(): string[] {
+  return readAllMigrationsSql()
+    .split(/-->\s*statement-breakpoint/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+    .filter((s) => !/ROW LEVEL SECURITY|^CREATE POLICY/m.test(s))
+}

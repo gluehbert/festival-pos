@@ -6,6 +6,7 @@ import { staffJoinRequests } from '../db/schema-auth'
 import { AppError } from './errors'
 import type { JoinDecision, JoinOverview } from './contracts/join'
 import { writeAudit } from './audit'
+import { inTenant } from './tenant'
 
 // Join by link: one code per event, helpers type their name and wait until an
 // admin or the shift lead lets them in. Anyone may know the code; nobody gets
@@ -87,7 +88,7 @@ export async function decideJoin(db: Db, ev: Event, requestId: string, input: Jo
   if (!req) throw new AppError('NOT_FOUND', 404, 'Join request not found')
   if (req.status !== 'pending') throw new AppError('CONFLICT', 409, 'Join request was already decided')
 
-  await db.transaction(async (tx) => {
+  await inTenant(db, ev.tenantId, async (tx) => {
     // Resolved again now: two people may have typed the same name at once, and
     // the first one let in owns it.
     const account = (await tx.select({ id: staff.id, role: staff.role, isActive: staff.isActive }).from(staff)

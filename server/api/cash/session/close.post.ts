@@ -8,7 +8,7 @@ import { requireRole, SERVICE_ROLES } from '../../../lib/rbac'
 import { cashFlows, expectedFrom, findOpenSessionAnyEvent, toCashSessionDto } from '../../../lib/cash-sessions'
 import { CashSessionSchema, CloseCashSessionSchema } from '../../../lib/contracts/cash'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 // Kassenabschluss: the waiter enters the counted cash; the expected amount
 // is frozen and the difference shown.
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     const open = (await findOpenSessionAnyEvent(db, me.staffId))?.session
     if (!open) throw new AppError('NOT_FOUND', 404, 'No open cash drawer')
 
-    const closed = await db.transaction(async (tx) => {
+    const closed = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       // One clock for payments, refunds and the close: the app server's clock
       // may differ by seconds and would drop or add late bookings.
       const clock = await tx.execute(sql`SELECT now() AS now`) as unknown as { rows: Array<{ now: Date | string }> }

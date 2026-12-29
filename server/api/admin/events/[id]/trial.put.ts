@@ -9,7 +9,7 @@ import { TrialModeSchema } from '../../../../lib/contracts/admin'
 import { loadEventDto, resetTableState } from '../../../../lib/events'
 import { markSetup } from '../../../../lib/event-setup'
 import { writeAudit } from '../../../../lib/audit'
-import { requestTenantId } from '../../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../../lib/tenant'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     const { enabled } = TrialModeSchema.parse(await readBody(event))
 
     const db = getDb()
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const before = (await tx.select({ trialMode: events.trialMode }).from(events).where(eq(events.id, id)).limit(1))[0]
       if (!before) throw new AppError('NOT_FOUND', 404, 'Event not found')
       await tx.update(events).set({ trialMode: enabled }).where(eq(events.id, id))

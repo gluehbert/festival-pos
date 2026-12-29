@@ -11,7 +11,7 @@ import { BCRYPT_COST, toStaffDto } from '../../../lib/staff-admin'
 import { setStaffCookie, signStaffJwt, type StaffRole } from '../../../lib/auth'
 import { releaseAllOf } from '../../../lib/table-assignments'
 import { writeAudit } from '../../../lib/audit'
-import { requestTenantId } from '../../../lib/tenant'
+import { inTenant, requestTenantId } from '../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -54,7 +54,7 @@ export default defineEventHandler(async (event) => {
       || (input.role !== undefined && input.role !== current.role)
       || (input.isActive !== undefined && input.isActive !== current.isActive)
 
-    const row = await db.transaction(async (tx) => {
+    const row = await inTenant(db, await requestTenantId(db, event), async (tx) => {
       const updated = (await tx
         .update(staff)
         .set(revokes ? { ...patch, sessionVersion: sql`${staff.sessionVersion} + 1` } : patch)

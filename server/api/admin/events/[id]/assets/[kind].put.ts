@@ -10,7 +10,7 @@ import { findAsset, loadBranding, validateAsset } from '../../../../../lib/brand
 import { logoFitsDark } from '../../../../../lib/logo-analysis'
 import { AssetKindEnum } from '../../../../../lib/contracts/branding'
 import { writeAudit } from '../../../../../lib/audit'
-import { requestTenantId, tenantOfEvent } from '../../../../../lib/tenant'
+import { inTenant, requestTenantId, tenantOfEvent } from '../../../../../lib/tenant'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
       fitsDark: kind.data === 'logo' ? logoFitsDark(contentType, file.data) : null,
     }
     const existing = await findAsset(db, id, kind.data)
-    await db.transaction(async (tx) => {
+    await inTenant(db, await requestTenantId(db, event), async (tx) => {
       if (existing) await tx.update(eventAssets).set(values).where(eq(eventAssets.id, existing.id))
       else await tx.insert(eventAssets).values({ ...values, tenantId: tenantOfEvent(id), eventId: id, kind: kind.data })
       await writeAudit(tx, {

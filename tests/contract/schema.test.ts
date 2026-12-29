@@ -1,18 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { newDb } from 'pg-mem'
-import { readAllMigrationsSql } from '../setup/migrations'
+import { pgMemStatements } from '../setup/migrations'
 import { registerPgMemFunctions } from '../setup/pg-mem-db'
-
-const migrationSql = readAllMigrationsSql()
 
 function makeDb() {
   const mem = newDb({ autoCreateForeignKeyIndices: true })
   registerPgMemFunctions(mem)
 
-  const statements = migrationSql
-    .split(/-->\s*statement-breakpoint/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0)
+  const statements = pgMemStatements()
   for (const stmt of statements) {
     mem.public.none(stmt)
   }
