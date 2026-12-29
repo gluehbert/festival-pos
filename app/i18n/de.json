@@ -595,6 +595,7 @@
         "bar": "Bar",
         "cafe": "Kuchen & Kaffee",
         "admin": "Admin",
+        "platform": "Plattform (Betriebe)",
         "guest": "Kunde"
       },
       "failed": "Anmelden hat nicht geklappt: {reason}"

@@ -71,4 +71,14 @@ describe('platform tenants', () => {
     expect((await call('../../server/api/platform/tenants/index.get', { staff: platform })).status).toBe(403)
     expect((await call('../../server/api/platform/tenants/index.get', {})).status).toBe(401)
   })
+
+  it('lets the one-tap preview admin in on preview deployments only', async () => {
+    vi.stubEnv('PLATFORM_ADMIN_IDS', '')
+    const preview = { ...admin, username: 'preview-admin' }
+    const list = () => call('../../server/api/platform/tenants/index.get', { staff: preview })
+    expect((await list()).status).toBe(403)
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    expect((await list()).status).toBe(200)
+    expect((await call('../../server/api/platform/tenants/index.get', { staff: { ...preview, tenantId: '00000000-0000-4000-8000-000000000002' } })).status).toBe(403)
+  })
 })
