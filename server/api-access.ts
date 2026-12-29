@@ -42,6 +42,7 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'admin/events/[id]/cheat-sheet.get.ts': ADMIN,
   'admin/events/[id]/end-check.get.ts': ADMIN,
   'admin/events/[id]/end.post.ts': ADMIN,
+  'admin/events/[id]/export.get.ts': ADMIN,
   'admin/events/[id]/join-code.post.ts': ADMIN,
   'admin/events/[id]/join-requests/[requestId].post.ts': ADMIN,
   'admin/events/[id]/join.get.ts': ADMIN,

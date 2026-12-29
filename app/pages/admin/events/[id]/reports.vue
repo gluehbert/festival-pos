@@ -17,6 +17,7 @@ import type { TableAssignment } from '~/../server/lib/contracts/tables'
 import PriceRulesTable from '~/components/admin/reports/PriceRulesTable.vue'
 import AppUsageReport from '~/components/admin/reports/AppUsageReport.vue'
 import WaitTimesTable from '~/components/admin/reports/WaitTimesTable.vue'
+import EventExportButton from '~/components/admin/reports/EventExportButton.vue'
 import type { EventDto } from '~/../server/lib/contracts/admin'
 import type { CashSessionDto } from '~/../server/lib/contracts/cash'
 import type { DepositReportRow } from '~/../server/lib/contracts/deposit'
@@ -85,6 +86,7 @@ const asOf = computed(() => {
         >
           {{ t('admin.reports.refreshNow') }}
         </button>
+        <EventExportButton :event-id="event.id" />
       </div>
     </div>
     <ReportSection
