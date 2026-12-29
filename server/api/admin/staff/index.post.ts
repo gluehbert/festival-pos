@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
       row = await db.transaction(async (tx) => {
         const created = (await tx.insert(staff).values(values).returning())[0]!
         await writeAudit(tx, {
-        tenantId: await requestTenantId(db, event),
+          tenantId: await requestTenantId(db, event),
           action: 'staff_create',
           staffId: admin.staffId,
           targetKind: 'staff',
