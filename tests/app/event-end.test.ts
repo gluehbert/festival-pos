@@ -179,6 +179,20 @@ describe('EventDeletePanel', () => {
     expect(admin.events).toEqual([])
   })
 
+  it('explains in the panel why a restaurant\u2019s event with payments stays', async () => {
+    const w = mount(EventDeletePanel, { props: { event: ended() } })
+    await w.find('[data-test="event-export"]').trigger('click')
+    await flushPromises()
+    await deleteBtn(w).trigger('click')
+    await w.find('[data-test="event-delete-name"]').setValue('Summer festival')
+    fetchMock.mockRejectedValueOnce({ data: { data: { code: 'RETENTION_LOCK' } } })
+    await confirmBtn(w).trigger('click')
+    await flushPromises()
+    expect(w.find('[data-test="event-delete-locked"]').text()).toBe('admin.delete.retentionLock')
+    expect(w.emitted('failed')).toBeUndefined()
+    expect(w.emitted('deleted')).toBeUndefined()
+  })
+
   it('does not offer deletion of a live event', () => {
     const w = mount(EventDeletePanel, { props: { event: ev() } })
     expect(deleteBtn(w).exists()).toBe(false)

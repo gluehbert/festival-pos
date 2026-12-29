@@ -21,6 +21,8 @@ const exportError = ref(false)
 const open = ref(false)
 const typedName = ref('')
 const busy = ref(false)
+// Restaurants keep events with payments (server answers RETENTION_LOCK).
+const locked = ref(false)
 
 const nameMatches = computed(() => typedName.value === props.event.name)
 
@@ -53,8 +55,13 @@ async function remove() {
     emit('deleted')
   }
   catch (e) {
-    const locked = apiError(e).code === 'RETENTION_LOCK'
-    emit('failed', t(locked ? 'admin.delete.retentionLock' : 'admin.toast.actionFailed'))
+    if (apiError(e).code === 'RETENTION_LOCK') {
+      locked.value = true
+      open.value = false
+    }
+    else {
+      emit('failed', t('admin.toast.actionFailed'))
+    }
   }
   finally {
     busy.value = false
@@ -100,6 +107,9 @@ async function remove() {
         </button>
         <p v-if="!exported" class="mt-1 text-rose-900">
           {{ $t('admin.delete.needsExport') }}
+        </p>
+        <p v-if="locked" class="mt-1 font-semibold text-rose-900" role="alert" data-test="event-delete-locked">
+          {{ $t('admin.delete.retentionLock') }}
         </p>
       </li>
     </ol>

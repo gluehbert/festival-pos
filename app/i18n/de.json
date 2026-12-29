@@ -1191,7 +1191,7 @@
       "typeName": "Zur Bestätigung den Eventnamen eintippen: {name}",
       "confirm": "Endgültig löschen",
       "done": "Event gelöscht.",
-      "retentionLock": "Dieses Fest hat Zahlungen. Gastronomiebetriebe müssen Kassendaten für die Aufbewahrungsfrist behalten, deshalb lässt es sich nicht löschen."
+      "retentionLock": "Dieses Event hat Zahlungen. Gastronomiebetriebe müssen Kassendaten für die Aufbewahrungsfrist behalten, deshalb lässt es sich nicht löschen."
     },
     "guestLimits": {
       "title": "Grenzen für Gastbestellungen",
