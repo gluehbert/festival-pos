@@ -2,9 +2,9 @@ import { z } from 'zod'
 
 export const StaffRoleEnum = z.enum(['admin', 'lead', 'waiter', 'kitchen', 'bar', 'cafe'])
 
-const Username = z.string().trim().regex(/^[\w.-]{3,64}$/, 'username: 3-64 letters, digits, . _ -')
+export const Username = z.string().trim().regex(/^[\w.-]{3,64}$/, 'username: 3-64 letters, digits, . _ -')
 // Admins log in with a password, everyone else may use a PIN.
-const Password = z.string().min(12).max(200)
+export const Password = z.string().min(12).max(200)
 const Pin = z.string().regex(/^\d{4,8}$/, 'PIN: 4-8 digits')
 
 export const CreateStaffSchema = z

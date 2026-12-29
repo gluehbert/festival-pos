@@ -13,8 +13,9 @@ import type { StaffRole } from './lib/auth'
 //   staff         any signed-in staff member, whatever the role
 //   cron-secret   Vercel Cron with `Authorization: Bearer $CRON_SECRET`
 //   preview-only  only on Vercel preview deployments, 404 everywhere else
+//   platform      an admin listed in PLATFORM_ADMIN_IDS (runs the tenants)
 //   <role>        a staff member with exactly that role
-export type Caller = 'anyone' | 'guest' | 'staff' | 'cron-secret' | 'preview-only' | StaffRole
+export type Caller = 'anyone' | 'guest' | 'staff' | 'cron-secret' | 'preview-only' | 'platform' | StaffRole
 
 const ADMIN = ['admin'] as const
 const SERVICE = ['waiter', 'lead', 'admin'] as const
@@ -23,6 +24,11 @@ const STATIONS = ['kitchen', 'bar', 'cafe', 'admin'] as const
 const CALLS = ['waiter', 'lead', 'admin', 'bar'] as const
 
 export const apiAccess: Record<string, readonly Caller[]> = {
+  // Platform: tenants, nothing of their data
+  'platform/tenants/[id].patch.ts': ['platform'],
+  'platform/tenants/index.get.ts': ['platform'],
+  'platform/tenants/index.post.ts': ['platform'],
+
   // Admin: event setup, menu, staff, reports
   'admin/events/[id].delete.ts': ADMIN,
   'admin/events/[id]/activate.post.ts': ADMIN,

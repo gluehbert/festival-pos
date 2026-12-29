@@ -278,7 +278,7 @@ export const auditLog = pgTable(
     index('audit_log_staff_idx').on(t.staffId),
     check(
       'audit_log_action_chk',
-      sql`${t.action} IN ('payment','void','event_activate','menu_availability','staff_create','staff_update','refund','event_trial','cash_open','cash_close','deposit_return','staff_meal','price_rule_create','price_rule_update','price_rule_delete','event_trial_data_delete','event_create','event_update','menu_item_create','menu_item_update','menu_import','asset_upload','asset_delete','table_takeover','table_release','passkey_add','passkey_remove','event_end','event_delete','guest_sessions_end')`,
+      sql`${t.action} IN ('payment','void','event_activate','menu_availability','staff_create','staff_update','refund','event_trial','cash_open','cash_close','deposit_return','staff_meal','price_rule_create','price_rule_update','price_rule_delete','event_trial_data_delete','event_create','event_update','menu_item_create','menu_item_update','menu_import','asset_upload','asset_delete','table_takeover','table_release','passkey_add','passkey_remove','event_end','event_delete','guest_sessions_end','tenant_create','tenant_update')`,
     ),
   ],
 )

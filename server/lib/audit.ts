@@ -15,6 +15,7 @@ export type AuditAction =
   | 'staff_create' | 'staff_update' | 'passkey_add' | 'passkey_remove'
   | 'cash_open' | 'cash_close' | 'deposit_return'
   | 'table_takeover' | 'table_release' | 'guest_sessions_end'
+  | 'tenant_create' | 'tenant_update'
 
 export interface AuditEntry {
   tenantId: string | SQL<string>

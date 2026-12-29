@@ -1353,6 +1353,34 @@
       "undelivered": "Fertig, nicht gebracht",
       "waiting": "Helfer warten",
       "setup": "Einrichtung"
+    },
+    "platform": {
+      "kicker": "Plattform",
+      "title": "Betriebe",
+      "forbidden": "Diese Seite ist nur für Plattform-Admins.",
+      "new": "Neuer Betrieb",
+      "name": "Name",
+      "slug": "Kürzel in Links",
+      "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche, z. B. tsv-nord",
+      "kind": "Art",
+      "kinds": {
+        "club": "Verein",
+        "gastro": "Gastronomie"
+      },
+      "statuses": {
+        "active": "aktiv",
+        "suspended": "gesperrt"
+      },
+      "adminUsername": "Erster Admin: Benutzername",
+      "adminPassword": "Erster Admin: Passwort (mindestens 12 Zeichen)",
+      "create": "Betrieb anlegen",
+      "created": "{name} ist angelegt. Gib dem Admin das Passwort persönlich und diesen Anmeldelink:",
+      "list": "Alle Betriebe",
+      "suspend": "Sperren",
+      "activate": "Wieder freigeben",
+      "suspended": "{name} ist gesperrt",
+      "activated": "{name} ist wieder aktiv",
+      "failed": "Das hat nicht geklappt"
     }
   },
   "errors": {},

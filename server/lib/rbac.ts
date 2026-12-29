@@ -30,3 +30,13 @@ export const SERVING_ROLES: readonly StaffRole[] = ['waiter', 'lead']
 // Who sees and answers guests' calls for the service: the service, and the
 // bar screen that every waiter walks past.
 export const CALL_ROLES: readonly StaffRole[] = ['waiter', 'lead', 'admin', 'bar']
+
+// The people who run the platform: they create and suspend tenants, and see
+// nothing of a tenant's own data. Admin accounts listed by id in
+// PLATFORM_ADMIN_IDS (comma-separated), so no tenant admin can grant it.
+export function requirePlatformAdmin(event: H3Event): StaffJwtPayload {
+  const staff = requireRole(event, ['admin'])
+  const ids = (process.env.PLATFORM_ADMIN_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  if (!ids.includes(staff.staffId)) throw new AppError('FORBIDDEN', 403, 'Platform admins only')
+  return staff
+}
