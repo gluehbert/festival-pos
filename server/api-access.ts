@@ -36,6 +36,7 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   'admin/events/[id]/cheat-sheet.get.ts': ADMIN,
   'admin/events/[id]/end-check.get.ts': ADMIN,
   'admin/events/[id]/end.post.ts': ADMIN,
+  'admin/events/[id]/guest-feedback.get.ts': ADMIN,
   'admin/events/[id]/join-code.post.ts': ADMIN,
   'admin/events/[id]/join-requests/[requestId].post.ts': ADMIN,
   'admin/events/[id]/join.get.ts': ADMIN,
@@ -124,6 +125,7 @@ export const apiAccess: Record<string, readonly Caller[]> = {
   // Guests at the table (orders also come from the service)
   'orders/index.post.ts': ['guest', ...SERVICE],
   'orders/session.get.ts': ['guest'],
+  'feedback/guest.put.ts': ['guest'],
   'session/me.get.ts': ['guest'],
   'waiter-calls/index.post.ts': ['guest'],
   'waiter-calls/table.get.ts': ['guest'],

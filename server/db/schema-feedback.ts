@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { boolean, check, index, integer, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { events, staff } from './schema'
 
 // "Feedback on the app" from helpers (lib/app-feedback.ts): a problem, an idea
@@ -29,5 +29,29 @@ export const appFeedback = pgTable(
     check('app_feedback_device_chk', sql`${t.deviceClass} IN ('phone','tablet','desktop')`),
     check('app_feedback_message_chk', sql`char_length(${t.message}) BETWEEN 1 AND 1000`),
     index('app_feedback_staff_created_idx').on(t.staffId, t.createdAt),
+  ],
+)
+
+// "Wie war's?" from guests (lib/guest-feedback.ts): one rating per guest
+// session, anonymous. No reference to the session row: sessions are swept,
+// ratings stay with the event. The comment is deleted 90 days after the event.
+export const guestFeedback = pgTable(
+  'guest_feedback',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    eventId: uuid('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+    guestSessionId: uuid('guest_session_id').notNull(),
+    tableNo: integer('table_no').notNull(),
+    rating: smallint('rating').notNull(), // 1 bad, 2 okay, 3 good
+    comment: text('comment'),
+    // Given during a rehearsal: left out of the report, deleted with the test data.
+    isTrial: boolean('is_trial').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('guest_feedback_session_uq').on(t.guestSessionId),
+    check('guest_feedback_rating_chk', sql`${t.rating} BETWEEN 1 AND 3`),
+    check('guest_feedback_comment_chk', sql`char_length(${t.comment}) <= 300`),
   ],
 )

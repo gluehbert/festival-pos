@@ -206,6 +206,20 @@
       "paused": "Die Bedienung war gerade bei euch. In ein paar Minuten könnt ihr wieder rufen.",
       "tooSoon": "Euer Tisch hat gerade erst gerufen. Bitte einen Moment warten.",
       "failed": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "feedback": {
+      "ask": "Wie war's?",
+      "thanks": "Danke! Mit einem anderen Gesicht änderst du es.",
+      "notNow": "Nicht jetzt",
+      "faces": {
+        "bad": "Nicht gut",
+        "okay": "Okay",
+        "good": "Gut"
+      },
+      "commentLabel": "Möchtest du uns noch etwas sagen? (freiwillig)",
+      "sendComment": "Senden",
+      "commentSent": "Danke, wir lesen es.",
+      "failed": "Senden hat nicht geklappt. Bitte noch einmal versuchen."
     }
   },
   "staff": {
@@ -772,7 +786,8 @@
         "usage": "App-Nutzung",
         "tips": "Trinkgeld",
         "tipsTotal": "Gesamt",
-        "waitTimes": "Wartezeiten pro Station"
+        "waitTimes": "Wartezeiten pro Station",
+        "guestFeedback": "Bewertung der Gäste"
       },
       "col": {
         "category": "Kategorie",
@@ -858,6 +873,13 @@
         "peak": "Langsamste Stunde",
         "peakValue": "{time} ({hour})",
         "duration": "{time} min"
+      },
+      "guestFeedback": {
+        "hint": "{n} Bewertungen, ohne Probelauf. Sätze werden 90 Tage nach dem Fest gelöscht.",
+        "empty": "Noch keine Bewertungen.",
+        "hour": "Stunde",
+        "total": "Gesamt",
+        "table": "Tisch {table}"
       }
     },
     "staff": {
@@ -1127,6 +1149,11 @@
         "label": "Kasse pro Bedienung",
         "hint": "Jede Bedienung zählt beim ersten Kassieren ihr Wechselgeld ein.",
         "more": "Am Ende zählt sie den Bestand aus; die App rechnet aus, was in der Kasse sein müsste. Aus: Niemand muss eine Kasse öffnen."
+      },
+      "guestFeedbackEnabled": {
+        "label": "Gäste bewerten den Abend",
+        "hint": "Nach dem Bezahlen sehen Gäste „Wie war's?“ mit drei Gesichtern und können einen Satz dazuschreiben.",
+        "more": "Anonym, eine Bewertung pro Handy, zu sehen unter Berichte. Sätze werden 90 Tage nach dem Fest gelöscht. Ergänze vor dem Einschalten deinen Datenschutztext, zum Beispiel: „Nach dem Bezahlen kannst du deinen Besuch freiwillig und anonym bewerten. Wir speichern Bewertung, Tischnummer und Uhrzeit; ein freiwilliger Text wird 90 Tage nach dem Fest gelöscht.“"
       },
       "cafeClosed": {
         "label": "Kuchentheke geschlossen",

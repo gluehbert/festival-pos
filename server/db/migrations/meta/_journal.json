@@ -288,6 +288,13 @@
       "when": 1798549178297,
       "tag": "0040_loud_thunderball",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798550205555,
+      "tag": "0041_omniscient_tyrannus",
+      "breakpoints": true
     }
   ]
 }

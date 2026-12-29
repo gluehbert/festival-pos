@@ -206,6 +206,20 @@
       "paused": "The service was just at your table. You can call again in a few minutes.",
       "tooSoon": "Your table just called. Please wait a moment.",
       "failed": "That did not work. Please try again."
+    },
+    "feedback": {
+      "ask": "How was it?",
+      "thanks": "Thank you! Tap another face to change it.",
+      "notNow": "Not now",
+      "faces": {
+        "bad": "Not good",
+        "okay": "Okay",
+        "good": "Good"
+      },
+      "commentLabel": "Anything we should know? (optional)",
+      "sendComment": "Send",
+      "commentSent": "Thanks, we will read it.",
+      "failed": "Could not send. Please try again."
     }
   },
   "staff": {
@@ -772,7 +786,8 @@
         "usage": "App usage",
         "tips": "Tips",
         "tipsTotal": "Total",
-        "waitTimes": "Wait times per station"
+        "waitTimes": "Wait times per station",
+        "guestFeedback": "Guest ratings"
       },
       "col": {
         "category": "Category",
@@ -858,6 +873,13 @@
         "peak": "Slowest hour",
         "peakValue": "{time} ({hour})",
         "duration": "{time} min"
+      },
+      "guestFeedback": {
+        "hint": "{n} ratings, rehearsals left out. Sentences are deleted 90 days after the event.",
+        "empty": "No ratings yet.",
+        "hour": "Hour",
+        "total": "Total",
+        "table": "Table {table}"
       }
     },
     "staff": {
@@ -1127,6 +1149,11 @@
         "label": "Cash drawer per waiter",
         "hint": "Each waiter counts their change float at the first payment.",
         "more": "At the end they count the cash; the app works out what should be there. Off: nobody needs to open a drawer."
+      },
+      "guestFeedbackEnabled": {
+        "label": "Guests rate the evening",
+        "hint": "After paying, guests see \"How was it?\" with three faces and can add a sentence.",
+        "more": "Anonymous, one rating per phone, shown under Reports. Sentences are deleted 90 days after the event. Before switching on, add a line to your privacy notice, for example: \"After paying you can rate your visit voluntarily and anonymously. We store the rating, table number and time; an optional text is deleted 90 days after the event.\""
       },
       "cafeClosed": {
         "label": "Cake counter closed",

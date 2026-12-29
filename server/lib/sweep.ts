@@ -5,6 +5,7 @@ import { maintenanceRuns } from '../db/schema-service'
 import { loginAttempts } from '../db/schema-auth'
 import { LOGIN_THROTTLE_WINDOW_MS } from './login-throttle'
 import { deleteExpiredChallenges } from './passkeys'
+import { deleteOldGuestComments } from './guest-feedback'
 
 // Flyers are only useful around the event; they are the largest stored files.
 // Logos and texts stay as a template for the next event.
@@ -19,6 +20,7 @@ export interface SweepResult {
   expiredLocks: number
   expiredGuestSessions: number
   expiredFlyers: number
+  expiredGuestComments: number
 }
 
 export async function sweep(db: Db): Promise<SweepResult> {
@@ -67,10 +69,13 @@ export async function sweep(db: Db): Promise<SweepResult> {
     )
     .returning({ id: eventAssets.id })
 
+  const guestComments = await deleteOldGuestComments(db, now)
+
   return {
     expiredLocks: locksDeleted.length,
     expiredGuestSessions: sessionsDeleted.length,
     expiredFlyers: flyersDeleted.length,
+    expiredGuestComments: guestComments,
   }
 }
 

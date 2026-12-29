@@ -24,6 +24,7 @@ export async function copyEventSetup(tx: Tx, fromId: string, toId: string): Prom
     staffMealsEnabled: src.staffMealsEnabled,
     waiterCallsEnabled: src.waiterCallsEnabled,
     foodPrepayEnabled: src.foodPrepayEnabled,
+    guestFeedbackEnabled: src.guestFeedbackEnabled,
     guestOpenLimitBarCents: src.guestOpenLimitBarCents,
     guestOpenLimitKitchenCents: src.guestOpenLimitKitchenCents,
   }).where(eq(events.id, toId))
