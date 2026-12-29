@@ -57,13 +57,13 @@ describe('join by link with a waiting room', () => {
 
   // NUXT_PUBLIC_APP_URL wins; without it the address the admin is on, never
   // VERCEL_PROJECT_PRODUCTION_URL.
-  it('builds the join link from the configured URL, else the address the admin uses', async () => {
+  it('builds the join link from the configured URL, else the address the admin uses, with the tenant', async () => {
     vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'vereins-av3rbeu43-team.vercel.app')
     const { code } = await asAdmin<{ code: string }>('join-code.post', {}, {})
-    expect((await overview()).url).toBe(`http://localhost/staff/join/${code}`)
+    expect((await overview()).url).toBe(`http://localhost/b/main/staff/join/${code}`)
 
     runtimeConfig.public.appUrl = 'https://kasse.example.de/'
-    expect((await overview()).url).toBe(`https://kasse.example.de/staff/join/${code}`)
+    expect((await overview()).url).toBe(`https://kasse.example.de/b/main/staff/join/${code}`)
   })
 
   it('lets a helper in only after the admin approved, then signs the device in once', async () => {

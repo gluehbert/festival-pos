@@ -15,7 +15,7 @@ test.describe('@smoke Join by link', () => {
     await expect(create.or(shown)).toBeVisible()
     if (await create.isVisible()) await create.click()
     const url = (await shown.textContent())!.trim()
-    expect(url).toMatch(/\/staff\/join\/[\w-]+$/)
+    expect(url).toMatch(/\/b\/main\/staff\/join\/[\w-]+$/)
     const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(a11y.violations.map((v) => v.id)).toEqual([])
 

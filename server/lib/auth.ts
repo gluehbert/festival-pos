@@ -56,7 +56,7 @@ function cookieDomain(): string | undefined {
   return cookieDomain && cookieDomain !== 'localhost' ? cookieDomain : undefined
 }
 
-function cookieOptions(maxAge: number, httpOnly = true) {
+export function cookieOptions(maxAge: number, httpOnly = true) {
   const isProd = process.env.NODE_ENV === 'production'
   return {
     httpOnly,
